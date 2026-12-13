@@ -1,0 +1,136 @@
+// eBay adapter: reads the public search results page sorted by "Newly listed".
+// No API key needed, and it runs on the user's own browser session.
+// A Browse API variant can replace buildSearchUrl/parse later without
+// touching anything outside this file.
+
+const DOMAINS = {
+  'ebay.com': 'USD',
+  'ebay.co.uk': 'GBP',
+  'ebay.de': 'EUR',
+  'ebay.fr': 'EUR',
+  'ebay.it': 'EUR',
+  'ebay.es': 'EUR',
+  'ebay.ca': 'CAD',
+  'ebay.com.au': 'AUD',
+};
+
+// eBay's LH_ItemCondition codes.
+const CONDITION_CODES = { new: '1000', used: '3000' };
+
+function buildSearchUrl(search) {
+  const domain = DOMAINS[search.domain] ? search.domain : 'ebay.com';
+  const url = new URL(`https://www.${domain}/sch/i.html`);
+  url.searchParams.set('_nkw', search.keywords);
+  url.searchParams.set('_sop', '10'); // newly listed first
+  url.searchParams.set('_ipg', '60');
+  url.searchParams.set('rt', 'nc');
+  if (search.maxPrice != null) url.searchParams.set('_udhi', String(search.maxPrice));
+  const cond = CONDITION_CODES[search.condition];
+  if (cond) url.searchParams.set('LH_ItemCondition', cond);
+  return url.toString();
+}
+
+function detectBlock(html) {
+  if (/Pardon Our Interruption|splashui\/challenge|captcha/i.test(html)) {
+    return 'eBay is showing a bot check. Open eBay in a tab, complete the check, then choose Check now.';
+  }
+  if (/signin\.ebay\.[a-z.]+\/ws\/eBayISAPI\.dll\?SignIn/i.test(html) && !/\/itm\//.test(html)) {
+    return 'eBay asked for a sign-in. Sign in to eBay in a tab, then choose Check now.';
+  }
+  return null;
+}
+
+function isEmptyResult(html) {
+  return /No exact matches found|0 results found|class="srp-save-null-search/i.test(html);
+}
+
+// "1,234.56", "1.234,56", "£12.50", "EUR 8,00" -> number
+export function parsePrice(text) {
+  if (!text) return null;
+  const m = text.replace(/\s/g, '').match(/\d[\d.,]*/);
+  if (!m) return null;
+  let n = m[0];
+  const lastComma = n.lastIndexOf(',');
+  const lastDot = n.lastIndexOf('.');
+  if (lastComma > lastDot && n.length - lastComma === 3) {
+    n = n.replace(/\./g, '').replace(',', '.'); // decimal comma
+  } else {
+    n = n.replace(/,/g, '');
+  }
+  const value = Number.parseFloat(n);
+  return Number.isFinite(value) ? value : null;
+}
+
+function cleanTitle(text) {
+  return (text || '')
+    .replace(/^\s*New Listing\s*/i, '')
+    .replace(/Opens in a new window or tab/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function textOf(root, selectors) {
+  const el = root.querySelector(selectors);
+  return el ? el.textContent.trim() : '';
+}
+
+// eBay has shipped two result layouts (.s-item and .s-card). Rather than
+// depend on either, start from every link to an item page and read the
+// nearest result container around it.
+function parse(doc, search) {
+  const domain = DOMAINS[search.domain] ? search.domain : 'ebay.com';
+  const currency = DOMAINS[domain];
+  const byId = new Map();
+
+  for (const a of doc.querySelectorAll('a[href*="/itm/"]')) {
+    const match = a.getAttribute('href').match(/\/itm\/(?:[^/?#]+\/)?(\d{9,})/);
+    if (!match) continue;
+    const id = match[1];
+    if (byId.has(id)) continue;
+
+    const box = a.closest('li') || a.parentElement;
+    if (!box) continue;
+
+    const title = cleanTitle(
+      textOf(box, '.s-item__title, .s-card__title, [role="heading"], h3') || a.textContent,
+    );
+    // eBay injects a placeholder "Shop on eBay" result at the top.
+    if (!title || /^Shop on eBay$/i.test(title)) continue;
+
+    const priceText = textOf(box, '.s-item__price, .s-card__price, [class*="price"]');
+    const img = box.querySelector('img');
+    const image = img ? img.getAttribute('src') || img.getAttribute('data-src') : null;
+    const condition = textOf(box, '.SECONDARY_INFO, .s-card__subtitle') || null;
+
+    byId.set(id, {
+      id,
+      site: 'ebay',
+      title,
+      price: parsePrice(priceText),
+      priceText: priceText || '',
+      currency,
+      image: image && image.startsWith('http') ? image : null,
+      url: `https://www.${domain}/itm/${id}`,
+      condition,
+    });
+  }
+  return [...byId.values()];
+}
+
+function matches(listing, search) {
+  if (search.maxPrice != null && listing.price != null && listing.price > search.maxPrice) {
+    return false;
+  }
+  return true;
+}
+
+export const ebay = {
+  id: 'ebay',
+  name: 'eBay',
+  domains: DOMAINS,
+  buildSearchUrl,
+  detectBlock,
+  isEmptyResult,
+  parse,
+  matches,
+};
