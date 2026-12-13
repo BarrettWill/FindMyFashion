@@ -39,7 +39,7 @@ function smoothPath(points) {
   return `${d}Z`;
 }
 
-function splat({ seed, width, height, rx, ry, arms, droplets }) {
+function splat({ seed, width, height, rx, ry, arms, droplets, reach: reachRange = [1.18, 1.5] }) {
   const rand = rng(seed);
   const cx = width / 2;
   const cy = height / 2;
@@ -61,7 +61,7 @@ function splat({ seed, width, height, rx, ry, arms, droplets }) {
   const tips = [];
   for (let i = 0; i < arms; i++) {
     const a = ((i + 0.2 + rand() * 0.6) / arms) * Math.PI * 2;
-    const reach = 1.18 + rand() * 0.32;
+    const reach = reachRange[0] + rand() * (reachRange[1] - reachRange[0]);
     const dir = [Math.cos(a), Math.sin(a)];
     const at = (r) => [cx + dir[0] * rx * r, cy + dir[1] * ry * r];
     const start = at(0.7);
@@ -99,7 +99,7 @@ const out = (rel, text) => {
 };
 
 // Wide splats for buttons; the shorter one sits behind the active tab.
-out('popup/splats/button-a.svg', splat({ seed: 11, width: 240, height: 110, rx: 82, ry: 30, arms: 6, droplets: 3 }));
+out('popup/splats/button-a.svg', splat({ seed: 115, width: 200, height: 130, rx: 76, ry: 44, arms: 6, droplets: 3, reach: [1.1, 1.32] }));
 out('popup/splats/button-b.svg', splat({ seed: 29, width: 240, height: 110, rx: 82, ry: 30, arms: 7, droplets: 4 }));
 out('popup/splats/tab.svg', splat({ seed: 47, width: 170, height: 84, rx: 56, ry: 22, arms: 5, droplets: 2 }));
 // Square splat for the toolbar icon.
