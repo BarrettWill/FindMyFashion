@@ -10,6 +10,17 @@ const api = isExtension
   ? await import('../src/core/store.js')
   : await import('./mock.js');
 
+if (!isExtension) {
+  // Label the framed preview with the popup's real rendered size.
+  document.documentElement.classList.add('preview');
+  const label = () => {
+    const { width, height } = document.body.getBoundingClientRect();
+    document.body.dataset.size = `Actual popup size: ${Math.round(width)} × ${Math.round(height)} px`;
+  };
+  label();
+  new ResizeObserver(label).observe(document.body);
+}
+
 const send = (type) => (isExtension
   ? chrome.runtime.sendMessage({ target: 'background', type }).catch(() => {})
   : Promise.resolve());
@@ -139,7 +150,7 @@ function renderFeed() {
           el('span', { class: 'site' }, siteName(item.site)),
           item.condition ? el('span', {}, item.condition) : null,
         ),
-        el('div', { class: 'meta' }, `From your search: ${item.keywords}`),
+        el('span', { class: 'from', title: `From your search: ${item.keywords}` }, item.keywords),
       )),
     ));
   }

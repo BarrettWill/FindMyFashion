@@ -115,8 +115,11 @@ export function startDots(canvas) {
 
   build();
   new ResizeObserver(build).observe(canvas);
-  document.addEventListener('pointermove', onMove, { passive: true });
-  document.documentElement.addEventListener('mouseleave', onLeave);
+  // Listen on the popup's own box, so in the framed preview the glow stops
+  // at the popup's edge just as it would in the real popup.
+  const area = canvas.parentElement;
+  area.addEventListener('pointermove', onMove, { passive: true });
+  area.addEventListener('pointerleave', onLeave);
   window.addEventListener('blur', onLeave);
   reduced.addEventListener('change', () => { target = 0; strength = 0; draw(); });
 }
