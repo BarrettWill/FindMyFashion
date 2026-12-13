@@ -1,0 +1,107 @@
+// Generates the paint-splat shapes used behind buttons and tabs and for the
+// toolbar icon. Run: node tools/make-splats.mjs
+// A splat is a smooth lumpy body, a few tapered arms that end in round
+// blobs, and loose droplets, all one fill. Seeded: the same seed always
+// draws the same splat.
+
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const f = (n) => Number(n.toFixed(1));
+
+// Closed Catmull-Rom spline through the points, as an SVG path.
+function smoothPath(points) {
+  const n = points.length;
+  let d = `M${f(points[0][0])} ${f(points[0][1])}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = points[(i - 1 + n) % n];
+    const p1 = points[i];
+    const p2 = points[(i + 1) % n];
+    const p3 = points[(i + 2) % n];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += `C${f(c1[0])} ${f(c1[1])} ${f(c2[0])} ${f(c2[1])} ${f(p2[0])} ${f(p2[1])}`;
+  }
+  return `${d}Z`;
+}
+
+function splat({ seed, width, height, rx, ry, arms, droplets }) {
+  const rand = rng(seed);
+  const cx = width / 2;
+  const cy = height / 2;
+  const unit = Math.min(rx, ry);
+
+  // Body: an ellipse whose edge wobbles with a few low-frequency waves.
+  const waves = [3, 4, 5, 7].map((k) => ({ k, amp: 0.03 + rand() * 0.06, phase: rand() * Math.PI * 2 }));
+  const edge = (a) => 1 + waves.reduce((s, w) => s + w.amp * Math.sin(w.k * a + w.phase), 0);
+  const count = 48;
+  const body = Array.from({ length: count }, (_, i) => {
+    const a = (i / count) * Math.PI * 2;
+    const r = edge(a);
+    return [cx + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r];
+  });
+
+  const parts = [`<path d="${smoothPath(body)}"/>`];
+
+  // Arms: spread around the body, each a tapered neck with a round end.
+  const tips = [];
+  for (let i = 0; i < arms; i++) {
+    const a = ((i + 0.2 + rand() * 0.6) / arms) * Math.PI * 2;
+    const reach = 1.18 + rand() * 0.32;
+    const dir = [Math.cos(a), Math.sin(a)];
+    const at = (r) => [cx + dir[0] * rx * r, cy + dir[1] * ry * r];
+    const start = at(0.7);
+    const end = at(reach);
+    const len = Math.hypot(end[0] - start[0], end[1] - start[1]);
+    const n = [-(end[1] - start[1]) / len, (end[0] - start[0]) / len];
+    const w0 = unit * (0.36 + rand() * 0.14);
+    const w1 = unit * (0.1 + rand() * 0.06);
+    const blob = unit * (0.15 + rand() * 0.08);
+    parts.push(
+      `<path d="M${f(start[0] + n[0] * w0)} ${f(start[1] + n[1] * w0)}`
+      + `Q${f((start[0] + end[0]) / 2 + n[0] * w1 * 1.2)} ${f((start[1] + end[1]) / 2 + n[1] * w1 * 1.2)} ${f(end[0] + n[0] * w1)} ${f(end[1] + n[1] * w1)}`
+      + `L${f(end[0] - n[0] * w1)} ${f(end[1] - n[1] * w1)}`
+      + `Q${f((start[0] + end[0]) / 2 - n[0] * w1 * 1.2)} ${f((start[1] + end[1]) / 2 - n[1] * w1 * 1.2)} ${f(start[0] - n[0] * w0)} ${f(start[1] - n[1] * w0)}Z"/>`,
+      `<circle cx="${f(end[0])}" cy="${f(end[1])}" r="${f(blob)}"/>`,
+    );
+    tips.push({ a, reach });
+  }
+
+  // Droplets: flung a little past the arms.
+  for (let k = 0; k < droplets; k++) {
+    const tip = tips[Math.floor(rand() * tips.length)];
+    const a = tip.a + (rand() - 0.5) * 0.5;
+    const r = tip.reach + 0.18 + rand() * 0.22;
+    parts.push(`<circle cx="${f(cx + Math.cos(a) * rx * r)}" cy="${f(cy + Math.sin(a) * ry * r)}" r="${f(unit * (0.05 + rand() * 0.06))}"/>`);
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">${parts.join('')}</svg>\n`;
+}
+
+const out = (rel, text) => {
+  const file = join(root, rel);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, text);
+};
+
+// Wide splats for buttons; the shorter one sits behind the active tab.
+out('popup/splats/button-a.svg', splat({ seed: 11, width: 240, height: 110, rx: 82, ry: 30, arms: 6, droplets: 3 }));
+out('popup/splats/button-b.svg', splat({ seed: 29, width: 240, height: 110, rx: 82, ry: 30, arms: 7, droplets: 4 }));
+out('popup/splats/tab.svg', splat({ seed: 47, width: 170, height: 84, rx: 56, ry: 22, arms: 5, droplets: 2 }));
+// Square splat for the toolbar icon.
+out('popup/splats/icon.svg', splat({ seed: 7, width: 128, height: 128, rx: 36, ry: 36, arms: 7, droplets: 3 }));
+console.log('splats written');
