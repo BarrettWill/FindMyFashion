@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tagwatch</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>Tagwatch</h1>
+      <p class="status" id="status" aria-live="polite">Loading</p>
+    </div>
+    <button class="btn btn-quiet" id="check-now" type="button">Check now</button>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" id="tab-feed" aria-controls="panel-feed" aria-selected="true" type="button">
+      New <span class="count" id="feed-count"></span>
+    </button>
+    <button role="tab" id="tab-searches" aria-controls="panel-searches" aria-selected="false" type="button">
+      Searches <span class="count" id="search-count"></span>
+    </button>
+  </nav>
+
+  <div id="health"></div>
+
+  <main>
+    <section id="panel-feed" role="tabpanel" aria-labelledby="tab-feed">
+      <ol class="feed" id="feed"></ol>
+    </section>
+
+    <section id="panel-searches" role="tabpanel" aria-labelledby="tab-searches" hidden>
+      <form class="search-form" id="search-form" novalidate hidden>
+        <input type="hidden" name="id">
+        <label class="field">
+          <span>Keywords</span>
+          <input name="keywords" autocomplete="off" placeholder="nike dunk low panda 10">
+        </label>
+        <p class="field-error" id="keywords-error" hidden>Enter keywords to search for.</p>
+        <div class="row">
+          <label class="field">
+            <span>Max price</span>
+            <input name="maxPrice" type="number" min="0" step="1" inputmode="decimal" placeholder="Any">
+          </label>
+          <label class="field">
+            <span>Condition</span>
+            <select name="condition">
+              <option value="any">Any</option>
+              <option value="new">New</option>
+              <option value="used">Used</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <label class="field">
+            <span>Site</span>
+            <select name="site" id="site-select"></select>
+          </label>
+          <label class="field">
+            <span>Region</span>
+            <select name="domain" id="domain-select"></select>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit" id="save-search">Save search</button>
+          <button class="btn btn-quiet" type="button" id="cancel-search">Cancel</button>
+        </div>
+      </form>
+
+      <div class="searches-head" id="searches-head">
+        <button class="btn btn-primary" type="button" id="add-search">Add a search</button>
+        <p class="cap-note" id="cap-note"></p>
+      </div>
+      <ul class="searches" id="searches"></ul>
+    </section>
+  </main>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

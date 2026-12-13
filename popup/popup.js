@@ -1,0 +1,365 @@
+import { SITES, COMING_SOON } from '../src/sites/registry.js';
+
+// Inside the extension the popup reads real storage. Opened as a plain web
+// page (for design work) it falls back to sample data.
+const isExtension = Boolean(globalThis.chrome?.storage?.local);
+const api = isExtension
+  ? await import('../src/core/store.js')
+  : await import('./mock.js');
+
+const send = (type) => (isExtension
+  ? chrome.runtime.sendMessage({ target: 'background', type }).catch(() => {})
+  : Promise.resolve());
+
+const $ = (id) => document.getElementById(id);
+const CURRENCY = { USD: '$', GBP: '£', EUR: '€', CAD: 'CA$', AUD: 'AU$' };
+
+let state = { searches: [], feed: [], health: {}, meta: {} };
+let editingId = null;
+
+// Helpers
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') node.className = v;
+    else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+    else if (k in node && typeof v !== 'string') node[k] = v;
+    else node.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of children.flat()) {
+    if (c == null || c === false) continue;
+    node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return node;
+}
+
+function ageParts(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  if (s < 60) return [s, 's'];
+  if (s < 3600) return [Math.floor(s / 60), 'm'];
+  if (s < 86400) return [Math.floor(s / 3600), 'h'];
+  return [Math.floor(s / 86400), 'd'];
+}
+const ageText = (ms) => ageParts(ms).join('');
+
+function freshness(ms) {
+  if (ms < 120_000) return 'hot';
+  if (ms < 1_800_000) return 'warm';
+  return 'cold';
+}
+
+const siteName = (id) => SITES[id]?.name ?? id;
+const activeSearches = () => state.searches.filter((s) => !s.paused);
+
+function openUrl(url) {
+  if (isExtension) chrome.tabs.create({ url });
+  else window.open(url, '_blank', 'noopener');
+}
+
+// Status line
+
+function renderStatus() {
+  const n = activeSearches().length;
+  const last = state.meta.lastTickAt;
+  let text;
+  if (!state.searches.length) text = 'No searches yet.';
+  else if (!n) text = 'All searches paused.';
+  else {
+    text = `Watching ${n} search${n === 1 ? '' : 'es'}.`;
+    if (last) text += ` Checked ${ageText(Date.now() - last)} ago.`;
+  }
+  $('status').textContent = text;
+  $('feed-count').textContent = state.feed.length ? String(state.feed.length) : '';
+  $('search-count').textContent = state.searches.length ? String(state.searches.length) : '';
+}
+
+// Health
+
+function renderHealth() {
+  const box = $('health');
+  box.replaceChildren();
+  for (const [siteId, h] of Object.entries(state.health)) {
+    if (h.status !== 'failing') continue;
+    box.append(el('div', { class: 'health', role: 'alert' },
+      el('strong', {}, `${siteName(siteId)} stopped responding`),
+      el('p', {}, h.message),
+      h.lastOkAt ? el('p', {}, `Last good check ${ageText(Date.now() - h.lastOkAt)} ago.`) : null,
+      el('button', { class: 'btn-link', type: 'button', onclick: checkNow }, 'Check now'),
+    ));
+  }
+}
+
+// Feed
+
+function renderFeed() {
+  const list = $('feed');
+  list.replaceChildren();
+
+  if (!state.searches.length) {
+    list.append(el('li', { class: 'empty' },
+      el('strong', {}, 'Add a search to start watching'),
+      'Tagwatch checks eBay every minute and alerts you on your desktop when something new matches.',
+      el('div', {}, el('button', { class: 'btn btn-primary', type: 'button', onclick: () => { selectTab('searches'); openForm(); } }, 'Add a search')),
+    ));
+    return;
+  }
+  if (!state.feed.length) {
+    list.append(el('li', { class: 'empty' },
+      el('strong', {}, 'No new listings yet'),
+      'New matches show up here about a minute after they are listed. Listings that were already up when you saved a search are skipped.',
+    ));
+    return;
+  }
+
+  const now = Date.now();
+  for (const item of state.feed) {
+    const age = now - item.foundAt;
+    const [num, unit] = ageParts(age);
+    list.append(el('li', {},
+      el('a', {
+        class: 'item',
+        href: item.url,
+        'data-fresh': freshness(age),
+        'data-found': String(item.foundAt),
+        onclick: (e) => { e.preventDefault(); openUrl(item.url); },
+      },
+      el('div', { class: 'age', 'aria-label': `Found ${num}${unit} ago` }, String(num), el('small', {}, unit)),
+      item.image
+        ? el('img', { class: 'thumb', src: item.image, alt: '', loading: 'lazy' })
+        : el('div', { class: 'thumb', 'aria-hidden': 'true' }, siteName(item.site).slice(0, 1)),
+      el('div', {},
+        el('p', { class: 'title' }, item.title),
+        el('div', { class: 'meta' },
+          el('span', { class: 'price' }, item.priceText || 'No price'),
+          el('span', { class: 'site' }, siteName(item.site)),
+          item.condition ? el('span', {}, item.condition) : null,
+        ),
+        el('div', { class: 'meta' }, `From your search: ${item.keywords}`),
+      )),
+    ));
+  }
+}
+
+// Updates ages in place every second without rebuilding the list.
+function tickAges() {
+  const now = Date.now();
+  for (const a of document.querySelectorAll('.item[data-found]')) {
+    const age = now - Number(a.dataset.found);
+    const [num, unit] = ageParts(age);
+    const box = a.querySelector('.age');
+    box.firstChild.nodeValue = String(num);
+    box.lastChild.textContent = unit;
+    box.setAttribute('aria-label', `Found ${num}${unit} ago`);
+    a.dataset.fresh = freshness(age);
+  }
+  renderStatus();
+}
+
+// Searches
+
+function filtersText(s) {
+  const currency = CURRENCY[SITES[s.site]?.domains?.[s.domain]] ?? '';
+  const parts = [];
+  parts.push(s.maxPrice != null ? `Up to ${currency}${s.maxPrice}` : 'Any price');
+  if (s.condition !== 'any') parts.push(s.condition);
+  parts.push(s.domain);
+  return parts.join(', ');
+}
+
+function renderSearches() {
+  const max = api.MAX_SEARCHES;
+  const active = activeSearches().length;
+  const full = active >= max;
+  $('add-search').disabled = full;
+  $('cap-note').textContent = full
+    ? `${active} of ${max} searches in use. Pause or delete one to add another.`
+    : `${active} of ${max} searches in use`;
+
+  const list = $('searches');
+  list.replaceChildren();
+  for (const s of state.searches) {
+    let deleteArmed = false;
+    const del = el('button', {
+      class: 'btn-link',
+      type: 'button',
+      onclick: async () => {
+        if (!deleteArmed) {
+          deleteArmed = true;
+          del.textContent = 'Confirm delete';
+          setTimeout(() => { deleteArmed = false; del.textContent = 'Delete'; }, 3000);
+          return;
+        }
+        await api.deleteSearch(s.id);
+        await reload();
+      },
+    }, 'Delete');
+
+    list.append(el('li', { class: 'search', 'data-paused': String(Boolean(s.paused)) },
+      el('p', { class: 'search-name' }, s.keywords),
+      el('p', { class: 'search-filters' }, `${siteName(s.site)}. ${filtersText(s)}.${s.paused ? ' Paused.' : ''}`),
+      el('div', { class: 'search-actions' },
+        el('label', { class: 'switch', title: s.paused ? 'Resume' : 'Pause' },
+          el('input', {
+            type: 'checkbox',
+            checked: !s.paused,
+            'aria-label': `Watch ${s.keywords}`,
+            onchange: async (e) => {
+              if (e.target.checked && full) { e.target.checked = false; return; }
+              await api.updateSearch(s.id, { paused: !e.target.checked });
+              await send('searchesChanged');
+              await reload();
+            },
+          }),
+          el('span', { 'aria-hidden': 'true' }),
+        ),
+        el('button', { class: 'btn-link', type: 'button', onclick: () => openForm(s) }, 'Edit'),
+        del,
+      ),
+      s.lastError && !s.paused ? el('p', { class: 'search-error' }, s.lastError) : null,
+    ));
+  }
+}
+
+// Form
+
+function fillSiteOptions() {
+  const siteSelect = $('site-select');
+  siteSelect.replaceChildren(
+    ...Object.values(SITES).map((s) => el('option', { value: s.id }, s.name)),
+    ...COMING_SOON.map((s) => el('option', { value: s.id, disabled: true }, `${s.name} (coming soon)`)),
+  );
+}
+
+function fillDomainOptions(siteId, selected) {
+  const domains = Object.keys(SITES[siteId].domains);
+  $('domain-select').replaceChildren(...domains.map((d) => el('option', { value: d, selected: d === selected }, d)));
+}
+
+function openForm(search = null) {
+  const form = $('search-form');
+  editingId = search?.id ?? null;
+  form.reset();
+  form.elements.keywords.value = search?.keywords ?? '';
+  form.elements.maxPrice.value = search?.maxPrice ?? '';
+  form.elements.condition.value = search?.condition ?? 'any';
+  form.elements.site.value = search?.site ?? 'ebay';
+  fillDomainOptions(form.elements.site.value, search?.domain ?? 'ebay.com');
+  $('save-search').textContent = search ? 'Save changes' : 'Save search';
+  setKeywordsError(false);
+  form.hidden = false;
+  $('searches-head').hidden = true;
+  form.elements.keywords.focus();
+}
+
+function closeForm() {
+  $('search-form').hidden = true;
+  $('searches-head').hidden = false;
+  editingId = null;
+}
+
+function setKeywordsError(on, text = 'Enter keywords to search for.') {
+  const input = $('search-form').elements.keywords;
+  input.setAttribute('aria-invalid', String(on));
+  $('keywords-error').hidden = !on;
+  $('keywords-error').textContent = text;
+}
+
+async function saveForm(event) {
+  event.preventDefault();
+  const f = event.target.elements;
+  const keywords = f.keywords.value.trim().replace(/\s+/g, ' ');
+  if (!keywords) { setKeywordsError(true); f.keywords.focus(); return; }
+
+  const existing = state.searches.find((s) => s.id === editingId);
+  const price = f.maxPrice.value === '' ? null : Number(f.maxPrice.value);
+  const search = {
+    ...existing,
+    id: existing?.id ?? crypto.randomUUID(),
+    site: f.site.value,
+    keywords,
+    maxPrice: Number.isFinite(price) && price > 0 ? price : null,
+    condition: f.condition.value,
+    domain: f.domain.value,
+    paused: existing?.paused ?? false,
+    seeded: existing?.seeded ?? false,
+    createdAt: existing?.createdAt ?? Date.now(),
+  };
+
+  try {
+    await api.upsertSearch(search);
+  } catch (err) {
+    if (err.message === 'cap') {
+      setKeywordsError(true, `You're watching ${api.MAX_SEARCHES} searches. Pause or delete one first.`);
+      return;
+    }
+    throw err;
+  }
+  closeForm();
+  await send('searchesChanged');
+  await reload();
+}
+
+// Tabs
+
+function selectTab(name) {
+  for (const tab of ['feed', 'searches']) {
+    const on = tab === name;
+    $(`tab-${tab}`).setAttribute('aria-selected', String(on));
+    $(`tab-${tab}`).tabIndex = on ? 0 : -1;
+    $(`panel-${tab}`).hidden = !on;
+  }
+}
+
+async function checkNow() {
+  const btn = $('check-now');
+  btn.disabled = true;
+  btn.textContent = 'Checking';
+  await send('checkNow');
+  await reload();
+  btn.disabled = false;
+  btn.textContent = 'Check now';
+}
+
+// Data
+
+async function reload() {
+  const [searches, feed, health, meta] = await Promise.all([
+    api.getSearches(), api.getFeed(), api.getHealth(), api.getMeta(),
+  ]);
+  state = { searches, feed, health, meta };
+  renderStatus();
+  renderHealth();
+  renderFeed();
+  renderSearches();
+}
+
+// Wire up
+
+fillSiteOptions();
+$('tab-feed').addEventListener('click', () => selectTab('feed'));
+$('tab-searches').addEventListener('click', () => selectTab('searches'));
+$('add-search').addEventListener('click', () => openForm());
+$('cancel-search').addEventListener('click', closeForm);
+$('check-now').addEventListener('click', checkNow);
+$('search-form').addEventListener('submit', saveForm);
+$('search-form').elements.keywords.addEventListener('input', () => setKeywordsError(false));
+$('site-select').addEventListener('change', (e) => fillDomainOptions(e.target.value));
+document.querySelector('.tabs').addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const next = $('tab-feed').getAttribute('aria-selected') === 'true' ? 'searches' : 'feed';
+  selectTab(next);
+  $(`tab-${next}`).focus();
+});
+
+let pending = null;
+api.onChanged(() => {
+  clearTimeout(pending);
+  pending = setTimeout(reload, 150);
+});
+
+await reload();
+await api.clearUnread();
+await send('clearBadge');
+setInterval(tickAges, 1000);
