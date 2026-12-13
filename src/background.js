@@ -24,6 +24,10 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 
 chrome.notifications.onClicked.addListener(openFromNotification);
 
+// Firefox closes the popup while it asks for site access, so start checking
+// from here as soon as access is granted.
+chrome.permissions.onAdded.addListener(() => pollDue({ force: true }));
+
 // Messages from the popup.
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg?.target !== 'background') return;

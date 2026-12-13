@@ -27,12 +27,13 @@ export async function notify(search, siteName, listings, searchUrl) {
   }
 
   await chrome.storage.session.set({ [id]: url });
-  await chrome.notifications.create(id, {
-    type: 'basic',
-    iconUrl: ICON,
-    priority: 2,
-    ...options,
-  });
+  const base = { type: 'basic', iconUrl: ICON, title: options.title, message: options.message };
+  try {
+    await chrome.notifications.create(id, { ...base, priority: 2, contextMessage: options.contextMessage });
+  } catch {
+    // Firefox rejects priority and contextMessage; fold the search into the message.
+    await chrome.notifications.create(id, { ...base, message: `${options.message}\n${options.contextMessage}` });
+  }
 }
 
 export async function openFromNotification(id) {

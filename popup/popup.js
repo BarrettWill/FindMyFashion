@@ -105,6 +105,39 @@ function renderHealth() {
   }
 }
 
+// Site access. Firefox can leave host permissions ungranted after install,
+// and without them every check fails. Ask once, from a click.
+
+const siteOrigins = isExtension ? chrome.runtime.getManifest().host_permissions : [];
+
+async function hasSiteAccess() {
+  if (!isExtension) return new URLSearchParams(location.search).get('state') !== 'noaccess';
+  return chrome.permissions.contains({ origins: siteOrigins });
+}
+
+async function renderAccess() {
+  const box = $('access');
+  box.replaceChildren();
+  if (await hasSiteAccess()) return;
+  box.append(el('div', { class: 'health', role: 'alert' },
+    el('strong', {}, 'Tagwatch needs access to eBay'),
+    el('p', {}, 'Without it, Tagwatch can\'t check eBay for new listings. Your browser will ask you to confirm.'),
+    el('button', {
+      class: 'btn-link',
+      type: 'button',
+      // permissions.request must run directly in the click, with no await before it.
+      onclick: () => {
+        if (!isExtension) return;
+        chrome.permissions.request({ origins: siteOrigins }).then(async (granted) => {
+          if (!granted) return;
+          await renderAccess();
+          await send('checkNow');
+        });
+      },
+    }, 'Allow access to eBay'),
+  ));
+}
+
 // Feed
 
 function renderFeed() {
@@ -374,6 +407,7 @@ api.onChanged(() => {
 });
 
 await reload();
+await renderAccess();
 await api.clearUnread();
 await send('clearBadge');
 setInterval(tickAges, 1000);

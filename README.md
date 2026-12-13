@@ -1,6 +1,14 @@
 # Tagwatch (dev)
 
-Chrome extension (Manifest V3) that alerts you on your desktop to new eBay listings. Built so other marketplaces plug in as one file each.
+Browser extension (Manifest V3) for Firefox and Chrome that alerts you on your desktop to new eBay listings. Built so other marketplaces plug in as one file each.
+
+## Load it in Firefox
+
+1. Open `about:debugging#/runtime/this-firefox`.
+2. Choose **Load Temporary Add-on** and pick `manifest.json` in this folder.
+3. Pin Tagwatch from the extensions (puzzle piece) menu and open it. If it says it needs access to eBay, choose **Allow access to eBay**.
+
+A temporary add-on is removed when Firefox restarts. After pulling changes, choose **Reload** on its card in `about:debugging`.
 
 ## Load it in Chrome
 
@@ -14,7 +22,7 @@ The first check marks everything already listed as seen. Alerts start with listi
 
 - `src/background.js`: a 30-second heartbeat (`chrome.alarms`) that runs the scheduler.
 - `src/core/scheduler.js`: picks due searches (each at most once a minute), spaces requests to a site 4 s apart, dedupes, alerts.
-- `src/core/parser-bridge.js` + `offscreen/`: service workers have no `DOMParser`, so HTML is parsed in an offscreen document.
+- `src/core/parser-bridge.js` + `offscreen/`: Chrome's service worker has no `DOMParser`, so HTML is parsed in an offscreen document. Firefox runs a background page and parses in place.
 - `src/core/store.js`: searches, seen IDs, feed and site health in `chrome.storage.local`. Nothing leaves the device.
 - `src/core/notifier.js`: desktop notifications and the badge count.
 - `src/sites/`: one adapter per marketplace.

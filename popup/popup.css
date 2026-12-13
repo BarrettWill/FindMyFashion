@@ -45,7 +45,7 @@ button, input, select { font: inherit; color: inherit; }
 /* Interactive dot grid sits behind everything; rows are slightly see-through
    so the glow shows faintly under the list as well as in the open areas. */
 .dots { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-.top, .tabs, #health, main { position: relative; z-index: 1; }
+.top, .tabs, #access, #health, main { position: relative; z-index: 1; }
 
 /* Opened as a normal page (design preview): frame the popup at its real
    size and label it, so the page around it isn't mistaken for the popup. */

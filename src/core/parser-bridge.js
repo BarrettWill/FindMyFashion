@@ -1,5 +1,10 @@
-// Service workers have no DOMParser, so HTML is parsed in an offscreen
-// document that imports the same site adapters.
+// Chrome runs the background as a service worker with no DOMParser, so HTML
+// is parsed in an offscreen document that imports the same site adapters.
+// Firefox runs it as a background page, which has DOMParser: parse in place.
+
+import { getSite } from '../sites/registry.js';
+
+const hasDom = typeof DOMParser !== 'undefined';
 
 const OFFSCREEN_URL = 'offscreen/offscreen.html';
 let creating = null;
@@ -23,6 +28,10 @@ async function ensureOffscreen() {
 }
 
 export async function parseListings(siteId, html, search) {
+  if (hasDom) {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    return getSite(siteId).parse(doc, search);
+  }
   await ensureOffscreen();
   const res = await chrome.runtime.sendMessage({
     target: 'offscreen',
