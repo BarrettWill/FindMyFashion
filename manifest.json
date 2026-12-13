@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Tagwatch (dev)",
+  "name": "Find My Fashion (dev)",
   "version": "0.1.0",
   "description": "Desktop alerts for new second-hand listings, starting with eBay.",
   "minimum_chrome_version": "120",
@@ -30,7 +30,7 @@
     }
   },
   "action": {
-    "default_title": "Tagwatch",
+    "default_title": "Find My Fashion",
     "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "icons/icon16.png",

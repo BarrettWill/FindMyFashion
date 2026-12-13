@@ -5,7 +5,7 @@ const ICON = 'icons/icon128.png';
 
 export async function notify(search, siteName, listings, searchUrl) {
   if (!listings.length) return;
-  const id = `tw-${search.id}-${Date.now()}`;
+  const id = `fmf-${search.id}-${Date.now()}`;
   let options;
   let url;
 

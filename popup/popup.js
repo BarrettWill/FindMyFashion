@@ -1,5 +1,9 @@
 import { SITES, COMING_SOON } from '../src/sites/registry.js';
 import { startDots } from './dots.js';
+import { APP_NAME } from '../src/brand.js';
+
+document.title = APP_NAME;
+document.getElementById('app-name').textContent = APP_NAME;
 
 startDots(document.getElementById('dots'));
 
@@ -120,8 +124,8 @@ async function renderAccess() {
   box.replaceChildren();
   if (await hasSiteAccess()) return;
   box.append(el('div', { class: 'health', role: 'alert' },
-    el('strong', {}, 'Tagwatch needs access to eBay'),
-    el('p', {}, 'Without it, Tagwatch can\'t check eBay for new listings. Your browser will ask you to confirm.'),
+    el('strong', {}, `${APP_NAME} needs access to eBay`),
+    el('p', {}, `Without it, ${APP_NAME} can't check eBay for new listings. Your browser will ask you to confirm.`),
     el('button', {
       class: 'btn-link',
       type: 'button',
@@ -147,7 +151,7 @@ function renderFeed() {
   if (!state.searches.length) {
     list.append(el('li', { class: 'empty' },
       el('strong', {}, 'Add a search to start watching'),
-      'Tagwatch checks eBay every minute and alerts you on your desktop when something new matches.',
+      `${APP_NAME} checks eBay every minute and alerts you on your desktop when something new matches.`,
       el('div', {}, el('button', { class: 'btn btn-primary', type: 'button', onclick: () => { selectTab('searches'); openForm(); } }, 'Add a search')),
     ));
     return;

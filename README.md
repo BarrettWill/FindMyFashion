@@ -1,4 +1,4 @@
-# Tagwatch (dev)
+# Find My Fashion (dev)
 
 Browser extension (Manifest V3) for Firefox and Chrome that alerts you on your desktop to new eBay listings. Built so other marketplaces plug in as one file each.
 
@@ -6,15 +6,15 @@ Browser extension (Manifest V3) for Firefox and Chrome that alerts you on your d
 
 1. Open `about:debugging#/runtime/this-firefox`.
 2. Choose **Load Temporary Add-on** and pick `manifest.json` in this folder.
-3. Pin Tagwatch from the extensions (puzzle piece) menu and open it. If it says it needs access to eBay, choose **Allow access to eBay**.
+3. Pin Find My Fashion from the extensions (puzzle piece) menu and open it. If it says it needs access to eBay, choose **Allow access to eBay**.
 
 A temporary add-on is removed when Firefox restarts. After pulling changes, choose **Reload** on its card in `about:debugging`.
 
 ## Load it in Chrome
 
 1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Choose **Load unpacked** and pick this `tagwatch` folder.
-3. Pin Tagwatch, open it, and add a search.
+2. Choose **Load unpacked** and pick this `FindMyFashion` folder.
+3. Pin Find My Fashion, open it, and add a search.
 
 The first check marks everything already listed as seen. Alerts start with listings posted after that.
 
@@ -27,6 +27,10 @@ The first check marks everything already listed as seen. Alerts start with listi
 - `src/core/notifier.js`: desktop notifications and the badge count.
 - `src/sites/`: one adapter per marketplace.
 - `popup/`: the UI. Opened as a normal web page, it uses sample data from `mock.js` (`?state=empty`, `?state=new`, `?state=blocked`).
+
+## Renaming
+
+The product name lives in two places: `APP_NAME` in `src/brand.js` (everything the popup shows) and `name` plus `action.default_title` in `manifest.json` (the browser's toolbar and extension list).
 
 ## Add a marketplace
 
