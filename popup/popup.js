@@ -1,4 +1,7 @@
 import { SITES, COMING_SOON } from '../src/sites/registry.js';
+import { startDots } from './dots.js';
+
+startDots(document.getElementById('dots'));
 
 // Inside the extension the popup reads real storage. Opened as a plain web
 // page (for design work) it falls back to sample data.
