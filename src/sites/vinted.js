@@ -37,6 +37,8 @@ export function resolveDomain(domain) {
 // 3 good, 4 satisfactory.
 const CONDITION_IDS = { new: ['6', '1'], used: ['2', '3', '4'] };
 
+// Vinted's search has no way to leave words out, so excluded words are only
+// filtered from titles afterwards (by the scheduler).
 function buildSearchUrl(search, keywords = search.keywords) {
   const domain = resolveDomain(search.domain);
   const url = new URL(`https://www.${domain}/catalog`);

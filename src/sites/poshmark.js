@@ -21,7 +21,8 @@ export function resolveDomain(domain) {
   return /-CA$/i.test(lang) ? 'poshmark.ca' : 'poshmark.com';
 }
 
-// "New" asks Poshmark
+// Poshmark's search can't leave words out, so excluded words are only
+// filtered from titles afterwards (by the scheduler). "New" asks Poshmark
 // for new-with-tags listings; "Used" has no filter there, so new-with-tags
 // listings are dropped afterwards instead.
 function buildSearchUrl(search, keywords = search.keywords) {

@@ -35,10 +35,17 @@ export function resolveDomain(domain) {
 // eBay's LH_ItemCondition codes.
 const CONDITION_CODES = { new: '1000', used: '3000' };
 
+// eBay drops results containing a word prefixed with "-". Multi-word
+// phrases are quoted. The scheduler also filters titles afterwards, so this
+// only saves eBay from sending listings we'd throw away.
+function excludeTerms(exclude = []) {
+  return exclude.map((w) => (/\s/.test(w) ? `-"${w}"` : `-${w}`)).join(' ');
+}
+
 function buildSearchUrl(search, keywords = search.keywords) {
   const domain = resolveDomain(search.domain);
   const url = new URL(`https://www.${domain}/sch/i.html`);
-  url.searchParams.set('_nkw', keywords);
+  url.searchParams.set('_nkw', [keywords, excludeTerms(search.exclude)].filter(Boolean).join(' '));
   url.searchParams.set('_sop', '10'); // newly listed first
   url.searchParams.set('_ipg', '60');
   url.searchParams.set('rt', 'nc');

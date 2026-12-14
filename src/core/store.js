@@ -35,8 +35,6 @@ async function synced() {
 const DEF_PREFIX = 'search:';
 const STATE_PREFIX = 'searchState:';
 const STATE_KEYS = ['seeded', 'seededOn', 'checkedOn', 'lastCheckedAt', 'lastError'];
-// 'exclude' (words to leave out) is no longer an option, but stays listed so
-// searches saved with it aren't reset; it's dropped when one is next edited.
 const CRITERIA_KEYS = ['keywords', 'alsoKeywords', 'exclude', 'maxPrice', 'condition', 'domain', 'site'];
 
 // Sizes count only when set, so searches saved before the size filter keep

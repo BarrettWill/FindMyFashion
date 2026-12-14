@@ -60,6 +60,13 @@ export async function pollDue({ force = false } = {}) {
 // The main keywords plus any other names, each searched separately.
 const phrasings = (search) => [search.keywords, ...(search.alsoKeywords ?? [])];
 
+// Drops listings whose title mentions an excluded word or phrase.
+function excluded(listing, search) {
+  if (!search.exclude?.length) return false;
+  const title = ` ${listing.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ')} `;
+  return search.exclude.some((w) => title.includes(` ${w.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `));
+}
+
 async function fetchListings(site, siteId, search, keywords) {
   const url = site.buildSearchUrl(search, keywords);
   // Some sites are checked without the user's cookies, so checks aren't tied
@@ -126,7 +133,7 @@ async function pollOne(siteId, search) {
       }
     }
     const listings = [...byId.values()]
-      .filter((l) => site.matches(l, search));
+      .filter((l) => site.matches(l, search) && !excluded(l, search));
 
     const fresh = await store.markSeen(search.id, listings);
 
