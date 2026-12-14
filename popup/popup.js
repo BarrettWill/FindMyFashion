@@ -244,11 +244,16 @@ function renderPinned() {
     list.append(el('li', { class: 'empty' },
       el('strong', {}, 'Nothing pinned yet'),
       'Pin a listing in the New tab to keep it here. Pinned listings stay until you unpin them, and still get marked Sold.',
+      el('p', { class: 'upsell' }, el('b', {}, 'Price drops'), 'Find My Fashion Desktop checks your pinned listings and tells you when one gets cheaper.'),
     ));
     return;
   }
   const now = Date.now();
   for (const item of state.pins) list.append(listingRow(item, now, { showSearch: true }));
+  // What the paid desktop app adds to pins.
+  list.append(el('li', { class: 'upsell-row' },
+    el('p', { class: 'upsell' }, el('b', {}, 'Price drops'), 'Find My Fashion Desktop checks your pinned listings and tells you when one gets cheaper.'),
+  ));
 }
 
 const pinnedKeys = () => new Set(state.pins.map((p) => `${p.site}:${p.id}`));
