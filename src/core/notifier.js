@@ -54,7 +54,10 @@ export async function openFromNotification(id) {
   await chrome.storage.session.remove(id);
 }
 
+// The number on the toolbar icon: new listings since the popup was last
+// opened. Pink with white text; past 99 it reads "99+".
 export async function setBadge(count) {
   await chrome.action.setBadgeBackgroundColor({ color: '#E2336B' });
-  await chrome.action.setBadgeText({ text: count ? String(Math.min(count, 99)) : '' });
+  await chrome.action.setBadgeTextColor?.({ color: '#FFFFFF' });
+  await chrome.action.setBadgeText({ text: count > 99 ? '99+' : count ? String(count) : '' });
 }
