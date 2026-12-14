@@ -35,6 +35,7 @@
 // @property {(html: string) => boolean} isEmptyResult    true when the page legitimately has no matches
 // @property {(doc: Document, s: Search) => Listing[]} parse   runs in the offscreen document (needs DOMParser)
 // @property {(l: Listing, s: Search) => boolean} matches     final client-side filter
+// @property {boolean} [sendCookies]  false to fetch without the user's cookies for the site (default true)
 
 import { ebay } from './ebay.js';
 

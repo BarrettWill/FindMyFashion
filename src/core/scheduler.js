@@ -59,7 +59,10 @@ function excluded(listing, search) {
 
 async function fetchListings(site, siteId, search, keywords) {
   const url = site.buildSearchUrl(search, keywords);
-  const res = await fetch(url, { credentials: 'include', headers: { Accept: 'text/html' } });
+  // Some sites are checked without the user's cookies, so checks aren't tied
+  // to their account there (see sendCookies in registry.js).
+  const credentials = site.sendCookies === false ? 'omit' : 'include';
+  const res = await fetch(url, { credentials, headers: { Accept: 'text/html' } });
   if (!res.ok) throw new Error(`${site.name} returned an error (${res.status}).`);
   const html = await res.text();
 
