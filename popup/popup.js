@@ -1,4 +1,4 @@
-import { SITES, COMING_SOON, ALL_SITES } from '../src/sites/registry.js';
+import { SITES, ALL_SITES } from '../src/sites/registry.js';
 import { startDots } from './dots.js';
 import { APP_NAME } from '../src/brand.js';
 
@@ -335,7 +335,7 @@ function renderSearches() {
 
     list.append(el('li', { class: 'search', 'data-paused': String(Boolean(s.paused)) },
       el('p', { class: 'search-name' }, s.keywords),
-      el('p', { class: 'search-filters' }, `${siteName(s.site)}. ${filtersText(s)}.${s.paused ? ' Paused.' : ''}`),
+      el('p', { class: 'search-filters' }, `${s.site && s.site !== ALL_SITES ? `${siteName(s.site)}. ` : ''}${filtersText(s)}.${s.paused ? ' Paused.' : ''}`),
       s.alsoKeywords?.length ? el('p', { class: 'search-extra' }, el('b', {}, 'Also: '), s.alsoKeywords.join(', ')) : null,
       s.exclude?.length ? el('p', { class: 'search-extra' }, el('b', {}, 'Leaving out: '), s.exclude.join(', ')) : null,
       el('div', { class: 'search-actions' },
@@ -363,15 +363,6 @@ function renderSearches() {
 
 // Form
 
-function fillSiteOptions() {
-  const siteSelect = $('site-select');
-  siteSelect.replaceChildren(
-    el('option', { value: ALL_SITES }, 'All sites'),
-    ...Object.values(SITES).map((s) => el('option', { value: s.id }, s.name)),
-    ...COMING_SOON.map((s) => el('option', { value: s.id, disabled: true }, `${s.name} (coming soon)`)),
-  );
-}
-
 function openForm(search = null) {
   const form = $('search-form');
   editingId = search?.id ?? null;
@@ -381,7 +372,6 @@ function openForm(search = null) {
   form.elements.exclude.value = (search?.exclude ?? []).join(', ');
   form.elements.maxPrice.value = search?.maxPrice ?? '';
   form.elements.condition.value = search?.condition ?? 'any';
-  form.elements.site.value = search?.site ?? ALL_SITES;
   $('save-search').textContent = search ? 'Save changes' : 'Save search';
   setKeywordsError(false);
   setAlsoError('');
@@ -429,7 +419,9 @@ async function saveForm(event) {
   const search = {
     ...existing,
     id: existing?.id ?? crypto.randomUUID(),
-    site: f.site.value,
+    // Every search covers every supported site. Older searches set to one
+    // site keep it.
+    site: existing?.site ?? ALL_SITES,
     keywords,
     alsoKeywords,
     exclude,
@@ -493,7 +485,6 @@ async function reload() {
 
 // Wire up
 
-fillSiteOptions();
 $('tab-feed').addEventListener('click', () => selectTab('feed'));
 $('tab-searches').addEventListener('click', () => selectTab('searches'));
 $('add-search').addEventListener('click', () => openForm());
