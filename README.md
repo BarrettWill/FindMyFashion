@@ -59,6 +59,10 @@ No build step: the extension runs straight from the source files.
 
 The product name lives in two places: `APP_NAME` in `src/brand.js` (everything the popup shows) and `name` plus `action.default_title` in `manifest.json` (the browser's toolbar and extension list).
 
+### Store listing
+
+The store text, permission explanations, images and packaging steps are in [`store/LISTING.md`](store/LISTING.md).
+
 ### Add a marketplace
 
 1. Copy `src/sites/ebay.js` to `src/sites/<site>.js` and implement the `SiteAdapter` contract documented in `src/sites/registry.js`: `buildSearchUrl`, `detectBlock`, `isEmptyResult`, `parse`, `matches`.
@@ -66,6 +70,10 @@ The product name lives in two places: `APP_NAME` in `src/brand.js` (everything t
 3. Add the site's domains to `host_permissions` in `manifest.json`.
 
 Nothing else changes: the scheduler, store, notifier and popup work with any site.
+
+## Privacy
+
+Find My Fashion collects no data: everything stays in your browser. See the [privacy policy](PRIVACY.md).
 
 ## Contact
 
