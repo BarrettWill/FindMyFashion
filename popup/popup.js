@@ -112,8 +112,9 @@ function freshness(ms) {
   return 'cold';
 }
 
-// "eBay and Vinted": every site checked, for the popup's wording.
-const siteList = Object.values(SITES).map((s) => s.name).join(' and ');
+// "eBay, Vinted and Poshmark": every site checked, for the popup's wording.
+const siteNames = Object.values(SITES).map((s) => s.name);
+const siteList = siteNames.length < 2 ? siteNames.join('') : `${siteNames.slice(0, -1).join(', ')} and ${siteNames.at(-1)}`;
 
 const siteName = (id) => (id === ALL_SITES ? 'All sites' : SITES[id]?.name ?? id);
 const activeSearches = () => state.searches.filter((s) => !s.paused);

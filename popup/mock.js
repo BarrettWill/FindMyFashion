@@ -20,6 +20,7 @@ let searches = view === 'empty' ? [] : [
 
 let feed = view === 'empty' || view === 'new' ? [] : [
   { id: '1', searchId: 's1', site: 'ebay', title: 'RARE!! Carhartt Detroit Jacket J97 Brown Duck Blanket Lined Size L FAST SHIPPING', priceText: '$74.00', condition: 'Pre-owned', url: 'https://www.ebay.com/', image: 'mock-photos/jacket-brown.svg', keywords: 'carhartt detroit jacket', foundAt: now - 40_000 },
+  { id: '10', searchId: 's4', site: 'poshmark', title: 'Barbour Bedale Waxed Jacket Olive Size 40', priceText: '$95', condition: null, url: 'https://poshmark.com/', image: 'mock-photos/jacket-brown.svg', keywords: 'barbour bedale jacket', foundAt: now - 5 * 60_000 },
   { id: '9', searchId: 's1', site: 'vinted', title: 'Vintage Carhartt J140 Hooded Canvas Work Jacket Lined', priceText: '$70.00', condition: 'Satisfactory', url: 'https://www.vinted.com/', image: 'mock-photos/jacket-black.svg', keywords: 'carhartt detroit jacket', foundAt: now - 3 * 60_000 },
   { id: '2', searchId: 's2', site: 'ebay', title: 'Le Creuset Signature Round Dutch Oven 24cm Volcanic Orange', priceText: '$95.00', condition: 'Pre-owned', url: 'https://www.ebay.com/', image: 'mock-photos/pot-orange.svg', keywords: 'le creuset dutch oven 24', foundAt: now - 6 * 60_000 },
   { id: '3', searchId: 's1', site: 'ebay', title: '🔥 Vintage Carhartt Detroit Jacket Made in USA Faded Black Medium | MUST SEE 🔥', priceText: '$88.00', condition: 'Pre-owned', url: 'https://www.ebay.com/', image: 'mock-photos/jacket-black.svg', keywords: 'carhartt detroit jacket', foundAt: now - 52 * 60_000 },
