@@ -620,3 +620,15 @@ main, .filter-menu {
 @media (prefers-reduced-motion: reduce) {
   *, *::before { transition: none !important; }
 }
+
+/* Placed last so it follows the splat rules, whose mask shorthand would
+   otherwise reset mask-origin. */
+/* Firefox can leave a hairline of the splat colour along the edge of a
+   rotated, masked box. Keep the colour and the mask a few pixels inside the
+   box so its edges are always clear. */
+.btn-primary::before, .tabs [role="tab"]::before {
+  padding: 3px;
+  background-clip: content-box;
+  -webkit-mask-origin: content-box;
+  mask-origin: content-box;
+}
