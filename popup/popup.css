@@ -108,12 +108,12 @@ html.preview body::before {
 
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-/* Custom cursor: a small green arrow. Over anything clickable it turns dark
-   with a green edge, standing in for the hand. Text fields keep the I-beam.
+/* Custom cursor: a small green arrow, the same everywhere, including over
+   things you can click. Text fields keep the I-beam.
    The hotspot (1 1) is the arrow's tip. */
 :root {
   --cursor: url(cursors/arrow.svg) 1 1, default;
-  --cursor-click: url(cursors/arrow-press.svg) 1 1, pointer;
+  --cursor-click: url(cursors/arrow.svg) 1 1, pointer;
 }
 html, body, * { cursor: var(--cursor); }
 a, button, select, label, summary,
