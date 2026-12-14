@@ -507,6 +507,37 @@ $('add-search').addEventListener('click', () => openForm());
 $('cancel-search').addEventListener('click', closeForm);
 $('check-now').addEventListener('click', checkNow);
 
+// Settings sidebar.
+function openSettings() {
+  $('scrim').hidden = false;
+  $('settings').hidden = false;
+  $('menu-btn').setAttribute('aria-expanded', 'true');
+  $('settings-close').focus();
+}
+function closeSettings() {
+  if ($('settings').hidden) return;
+  $('scrim').hidden = true;
+  $('settings').hidden = true;
+  $('menu-btn').setAttribute('aria-expanded', 'false');
+  $('menu-btn').focus();
+}
+$('menu-btn').addEventListener('click', openSettings);
+$('settings-close').addEventListener('click', closeSettings);
+$('scrim').addEventListener('click', closeSettings);
+$('settings').addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { e.preventDefault(); closeSettings(); return; }
+  if (e.key !== 'Tab') return;
+  // Keep focus inside the sidebar while it's open.
+  const focusable = [...$('settings').querySelectorAll('button, input')];
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+
+$('notify-toggle').checked = await api.getNotificationsOn();
+$('notify-toggle').addEventListener('change', (e) => api.setNotificationsOn(e.target.checked));
+
 // Dev builds only: send a sample desktop notification on demand.
 const isDevBuild = !isExtension || /\(dev\)\s*$/.test(chrome.runtime.getManifest().name);
 $('test-notification').hidden = !isDevBuild;

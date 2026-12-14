@@ -140,6 +140,10 @@ export async function getSetting(key, fallback) {
 }
 export const setSetting = async (key, value) => (await synced()).set({ [`setting:${key}`]: value });
 
+// Desktop notifications on or off, for this computer only.
+export const getNotificationsOn = async () => (await get('notifications', true)) !== false;
+export const setNotificationsOn = (on) => set('notifications', on);
+
 // Seen listing ids, per search. Returns only listings not seen before.
 
 export async function markSeen(searchId, listings) {

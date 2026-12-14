@@ -3,8 +3,17 @@
 
 const ICON = 'icons/icon128.png';
 
-export async function notify(search, siteName, listings, searchUrl) {
+// Turned off with the "Desktop notifications" switch in settings. That choice
+// is per computer (chrome.storage.local), since you may only want pop-ups on
+// one of them. The test button passes force to show one anyway.
+export async function notificationsOn() {
+  const { notifications } = await chrome.storage.local.get('notifications');
+  return notifications !== false;
+}
+
+export async function notify(search, siteName, listings, searchUrl, { force = false } = {}) {
   if (!listings.length) return;
+  if (!force && !(await notificationsOn())) return;
   const id = `fmf-${search.id}-${Date.now()}`;
   let options;
   let url;

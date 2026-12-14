@@ -70,5 +70,5 @@ async function sendTestNotification() {
     url: 'https://www.ebay.com/sch/i.html?_nkw=carhartt+detroit+jacket&_sop=10',
   };
   const search = { id: 'test', keywords: `${latest?.keywords ?? 'carhartt detroit jacket'} (test)` };
-  await notify(search, 'eBay', [listing], listing.url);
+  await notify(search, 'eBay', [listing], listing.url, { force: true });
 }

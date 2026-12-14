@@ -8,8 +8,41 @@
 </head>
 <body>
   <canvas class="dots" id="dots" aria-hidden="true"></canvas>
+
+  <!-- Settings sidebar, opened by the menu button at the top left. -->
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="settings" id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+    <div class="settings-head">
+      <h2 id="settings-title">Settings</h2>
+      <button class="settings-close" id="settings-close" type="button" aria-label="Close settings">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>
+      </button>
+    </div>
+    <ul class="settings-list">
+      <li class="setting">
+        <div class="setting-text">
+          <span class="setting-name" id="theme-label">Black background</span>
+        </div>
+        <button class="theme-toggle" id="theme-toggle" type="button" role="switch" aria-checked="false" aria-labelledby="theme-label">
+          <svg class="icon-sun" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="2.3"/><path d="M6 .8v1.4M6 9.8v1.4M.8 6h1.4M9.8 6h1.4M2.3 2.3l1 1M8.7 8.7l1 1M2.3 9.7l1-1M8.7 3.3l1-1"/></svg>
+          <svg class="icon-moon" viewBox="0 0 12 12" aria-hidden="true"><path d="M8.9 7.6A4.2 4.2 0 0 1 4.4 1.6a4.6 4.6 0 1 0 6 6 4.2 4.2 0 0 1-1.5 0z"/></svg>
+          <span class="knob" aria-hidden="true"></span>
+        </button>
+      </li>
+      <li class="setting">
+        <div class="setting-text">
+          <label class="setting-name" for="notify-toggle">Desktop notifications</label>
+          <span class="setting-hint" id="notify-hint">Pop-ups in the corner of your screen for new listings. When off, they still show up under New.</span>
+        </div>
+        <span class="switch"><input type="checkbox" role="switch" id="notify-toggle" aria-describedby="notify-hint" checked><span></span></span>
+      </li>
+    </ul>
+  </aside>
   <p class="contact">wfbarrett.nyc@gmail.com</p>
   <header class="top">
+    <button class="menu-btn" id="menu-btn" type="button" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings">
+      <svg viewBox="0 0 18 14" aria-hidden="true"><path d="M1 1.5h16M1 7h11M1 12.5h16"/></svg>
+    </button>
     <div class="brand">
       <h1 id="app-name">Find My Fashion</h1>
       <p class="status" id="status" aria-live="polite">Loading</p>
@@ -31,11 +64,6 @@
       Searches <span class="count" id="search-count"></span>
     </button>
   </nav>
-  <button class="theme-toggle" id="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Black background" title="Black background">
-    <svg class="icon-sun" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="2.3"/><path d="M6 .8v1.4M6 9.8v1.4M.8 6h1.4M9.8 6h1.4M2.3 2.3l1 1M8.7 8.7l1 1M2.3 9.7l1-1M8.7 3.3l1-1"/></svg>
-    <svg class="icon-moon" viewBox="0 0 12 12" aria-hidden="true"><path d="M8.9 7.6A4.2 4.2 0 0 1 4.4 1.6a4.6 4.6 0 1 0 6 6 4.2 4.2 0 0 1-1.5 0z"/></svg>
-    <span class="knob" aria-hidden="true"></span>
-  </button>
   </div>
 
   <div id="access"></div>

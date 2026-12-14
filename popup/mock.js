@@ -43,6 +43,9 @@ export const onChanged = () => {};
 const settings = {};
 export const getSetting = async (key, fallback) => settings[key] ?? fallback;
 export const setSetting = async (key, value) => { settings[key] = value; };
+let notificationsOn = true;
+export const getNotificationsOn = async () => notificationsOn;
+export const setNotificationsOn = async (on) => { notificationsOn = on; };
 
 export async function upsertSearch(search) {
   const i = searches.findIndex((s) => s.id === search.id);

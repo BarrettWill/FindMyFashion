@@ -83,6 +83,7 @@ body {
   color: var(--ink);
   font: 400 var(--step-0)/1.45 var(--text);
   -webkit-font-smoothing: antialiased;
+  overflow: hidden; /* clips the settings sidebar as it slides in */
 }
 
 button, input, select { font: inherit; color: inherit; }
@@ -119,7 +120,7 @@ html.preview body::before {
 }
 html, body, * { cursor: var(--cursor); }
 a, button, select, label, summary,
-[role="tab"], .switch input, .filter button, .theme-toggle,
+[role="tab"], .switch input, .filter button, .theme-toggle, .menu-btn, .settings-close, .scrim,
 a *, button * { cursor: var(--cursor-click) !important; }
 button:disabled, button:disabled * { cursor: var(--cursor) !important; }
 input:not([type="checkbox"]):not([type="radio"]), textarea { cursor: text !important; }
@@ -141,10 +142,89 @@ input:not([type="checkbox"]):not([type="radio"]), textarea { cursor: text !impor
 .top {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px 10px;
+  gap: 10px;
+  padding: 14px 16px 10px 10px;
 }
+.brand { flex: 1; min-width: 0; }
+
+/* Menu button: three lines, the middle one shorter. */
+.menu-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-top: -3px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+}
+.menu-btn svg { width: 18px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.menu-btn:hover { background: var(--splat-pale); }
+.menu-btn:hover svg path { stroke: var(--splat); }
+
+/* Settings sidebar: slides in from the left over a dimmed popup. */
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(10, 12, 18, 0.35);
+  animation: fade-in 0.16s ease-out;
+}
+.settings {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 21;
+  width: 264px;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-right: 1px solid var(--rule);
+  box-shadow: 8px 0 24px rgba(0, 0, 0, 0.18);
+  animation: slide-in 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.scrim[hidden], .settings[hidden] { display: none; }
+@keyframes slide-in { from { transform: translateX(-100%); } }
+@keyframes fade-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .settings, .scrim { animation: none; } }
+
+.settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 12px 10px 18px;
+  border-bottom: 1px solid var(--rule);
+}
+.settings-head h2 { margin: 0; font: 700 var(--step-1)/1.1 var(--num); letter-spacing: 0.01em; }
+.settings-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+}
+.settings-close svg { width: 12px; height: 12px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.settings-close:hover { background: var(--splat-pale); color: var(--ink); }
+
+.settings-list { list-style: none; margin: 0; padding: 4px 0; overflow-y: auto; }
+.setting {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--rule);
+}
+.setting-text { display: grid; gap: 3px; }
+.setting-name { font-weight: 600; }
+.setting-hint { color: var(--muted); font-size: var(--step--1); line-height: 1.35; }
+.setting .switch, .setting .theme-toggle { flex: none; margin-top: 1px; }
 
 .brand h1 {
   margin: 0;
@@ -231,7 +311,6 @@ input:not([type="checkbox"]):not([type="radio"]), textarea { cursor: text !impor
    current mode, so the icon left showing is the one a click switches to. */
 .theme-toggle {
   position: relative;
-  margin-left: auto;
   width: 42px;
   height: 22px;
   padding: 0;
