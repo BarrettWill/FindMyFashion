@@ -16,9 +16,13 @@
   --muted: #5F6676;
   --rule: #DDE0E6;
   --fresh: #E2336B;
-  --splat: #C81E57;       /* deeper than --fresh so white text passes AA */
-  --splat-pale: #F7C9D8;
-  --splat-bright: #FF2E8A; /* bullet splats on listings without a photo */
+  /* Splats: lime paint with dark green labels, like the 1cland site.
+     The black background uses electric blue instead. */
+  --splat: #8DC63F;
+  --splat-ink: #0B5E2A;   /* label on a splat (3.9:1, fine for large bold text) */
+  --splat-pale: #D9EDBF;  /* hover tints */
+  --splat-bright: #8DC63F; /* bullet splats on listings without a photo */
+  --splat-shadow: rgba(0, 0, 0, 0.28);
   --warn-ink: #8A4B00;
   --warn-bg: #FFF3E0;
   --focus: #2F5BEA;
@@ -57,7 +61,11 @@ html[data-theme="dark"] {
   --ink: #F2F3F6;
   --muted: #9AA1AE;
   --rule: #2A2E37;
-  --splat-pale: #5C1733;
+  --splat: #1E90FF;        /* electric blue splats on black */
+  --splat-ink: #00224D;
+  --splat-pale: #0F2E52;
+  --splat-bright: #1E90FF;
+  --splat-shadow: rgba(0, 0, 0, 0.6);
   --warn-ink: #FFC27A;
   --warn-bg: #2E1D05;
   --focus: #7C9BFF;
@@ -174,7 +182,7 @@ input:not([type="checkbox"]):not([type="radio"]), textarea { cursor: text !impor
 }
 .menu-btn svg { width: 18px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .menu-btn:hover { background: var(--splat-pale); }
-.menu-btn:hover svg path { stroke: var(--splat); }
+.menu-btn:hover svg path { stroke: var(--splat-ink); }
 
 /* Settings sidebar: slides in from the left over a dimmed popup. */
 .scrim {
@@ -246,7 +254,7 @@ input:not([type="checkbox"]):not([type="radio"]), textarea { cursor: text !impor
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.setting-link:hover { color: var(--splat); }
+.setting-link:hover { color: var(--splat-ink); }
 .setting-note { color: var(--muted); font-size: 11.5px; }
 .setting-note:empty { display: none; }
 .setting .switch, .setting .theme-toggle { flex: none; margin-top: 1px; }
@@ -268,8 +276,11 @@ input:not([type="checkbox"]):not([type="radio"]), textarea { cursor: text !impor
   cursor: pointer;
   font-weight: 800;
 }
-/* Primary actions sit on a paint splat (shapes from tools/make-splats.mjs).
-   The splat is a mask, so its colour comes from CSS. */
+/* Primary actions sit on a spiky lime paint splat (shapes from
+   tools/make-splats.mjs), with a chunky dark green label tilted with it and
+   a soft shadow underneath, after the 1cland site. The splat is a mask, so
+   its colour comes from CSS; the shadow is on the button because a mask
+   would cut it off. */
 .btn-primary {
   position: relative;
   isolation: isolate;
@@ -277,26 +288,27 @@ input:not([type="checkbox"]):not([type="radio"]), textarea { cursor: text !impor
   border: 0;
   padding: 9px 14px;
   margin: 12px 26px;
-  color: #fff;
-  font: 800 var(--step-1)/1 var(--num);
-  letter-spacing: 0.02em;
+  color: var(--splat-ink);
+  font: 900 var(--step-1)/1 var(--num);
+  letter-spacing: 0.01em;
+  rotate: -5deg;
+  filter: drop-shadow(0 3px 3px var(--splat-shadow));
 }
 .btn-primary::before {
   content: "";
   position: absolute;
-  inset: -40px -16px; /* about the 150:110 shape of the splat at label size */
+  inset: -36px -18px; /* about the 176:112 shape of the splat at label size */
   z-index: -1;
   background: var(--splat);
   -webkit-mask: url(splats/button-a.svg) center / 100% 100% no-repeat;
   mask: url(splats/button-a.svg) center / 100% 100% no-repeat;
-  transform: rotate(-3deg);
   transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1), filter 0.18s;
 }
 .btn-primary.alt::before {
   -webkit-mask-image: url(splats/button-b.svg);
   mask-image: url(splats/button-b.svg);
-  transform: rotate(2deg);
 }
+.btn-primary.alt { rotate: 4deg; }
 /* The whole button moves on hover and press, so the label wobbles and
    grows with its splat instead of sitting still on top of it. */
 .btn-primary { transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1); }
@@ -306,7 +318,7 @@ input:not([type="checkbox"]):not([type="radio"]), textarea { cursor: text !impor
 .btn-primary:disabled { transform: none; }
 .btn-primary:focus-visible { outline-offset: 8px; }
 .btn-primary:disabled { color: var(--muted); cursor: not-allowed; }
-.btn-primary:disabled::before { background: var(--rule); transform: rotate(-3deg); filter: none; }
+.btn-primary:disabled::before { background: var(--rule); filter: none; }
 .btn-quiet { background: transparent; border-color: var(--rule); }
 .btn-quiet:hover { background: var(--surface); }
 .btn-small { padding: 2px 9px; font-size: var(--step--1); border-radius: 5px; }
@@ -371,13 +383,13 @@ input:not([type="checkbox"]):not([type="radio"]), textarea { cursor: text !impor
   font-weight: 800;
   cursor: pointer;
 }
-/* The selected tab sits on a small pale splat instead of an underline. */
+/* The selected tab sits on a small lime splat instead of an underline. */
 .tabs [role="tab"]::before {
   content: "";
   position: absolute;
-  inset: -8px -16px;
+  inset: -12px -16px;
   z-index: -1;
-  background: var(--splat-pale);
+  background: var(--splat);
   -webkit-mask: url(splats/tab.svg) center / 100% 100% no-repeat;
   mask: url(splats/tab.svg) center / 100% 100% no-repeat;
   transform: scale(0.4) rotate(-8deg);
@@ -385,7 +397,7 @@ input:not([type="checkbox"]):not([type="radio"]), textarea { cursor: text !impor
   transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.12s;
 }
 .tabs [role="tab"]:hover { color: var(--ink); }
-.tabs [role="tab"][aria-selected="true"] { color: var(--ink); }
+.tabs [role="tab"][aria-selected="true"] { color: var(--splat-ink); }
 .tabs [role="tab"][aria-selected="true"]::before { transform: rotate(-2deg); opacity: 1; }
 .count { font: 800 var(--step-0)/1 var(--num); margin-left: 2px; }
 
@@ -524,7 +536,7 @@ main, .filter-menu {
   object-fit: cover;
   background: var(--bg);
 }
-/* No photo: a small bright-pink splat at the far left, like a bullet. */
+/* No photo: a small lime splat at the far left, like a bullet. */
 .item:has(.thumb.placeholder) { grid-template-columns: 18px minmax(0, 1fr); gap: 8px; padding-left: 10px; }
 .thumb.placeholder {
   width: 18px;
