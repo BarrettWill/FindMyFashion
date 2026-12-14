@@ -21,6 +21,7 @@
   --knob: #FFFFFF;
   --error: #B0174A;
   --dot-idle: #DDE0E6;
+  --scroll-thumb: #F08AAE;
   --hot-text: #C81E57;    /* "Just now" */
 
   --num: "Bahnschrift Condensed", "Bahnschrift", "DIN Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
@@ -57,6 +58,7 @@ html[data-theme="dark"] {
   --knob: #000000;
   --error: #FF6B9A;
   --dot-idle: #23262E;
+  --scroll-thumb: #B8285C;
   --hot-text: #FF5C97;
   color-scheme: dark;
 }
@@ -270,6 +272,24 @@ input:not([type="checkbox"]):not([type="radio"]), textarea { cursor: text !impor
 .count { font: 600 var(--step-0)/1 var(--num); margin-left: 2px; }
 
 main { flex: 1; overflow-y: auto; }
+
+/* Scrollbars: a thin pink bar on a clear track, matching the splats.
+   Firefox and current Chrome use the standard properties; older Chrome
+   falls back to the ::-webkit-scrollbar rules for the rounded pill. */
+main, .filter-menu {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+@supports not (scrollbar-color: red transparent) {
+  main::-webkit-scrollbar, .filter-menu::-webkit-scrollbar { width: 8px; }
+  main::-webkit-scrollbar-track, .filter-menu::-webkit-scrollbar-track { background: transparent; }
+  main::-webkit-scrollbar-thumb, .filter-menu::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+  }
+}
 
 /* Health warning */
 
