@@ -31,13 +31,13 @@
       </li>
       <li class="setting">
         <div class="setting-text">
-          <label class="setting-name" for="notify-toggle">Desktop notifications</label>
+          <span class="setting-name" id="notify-label">Desktop notifications</span>
           <span class="setting-hint" id="notify-hint">Pop-ups in the corner of your screen for new listings. When off, they still show up under New.</span>
           <span class="setting-hint">For them to appear, notifications must be on for your browser in Windows.</span>
           <button class="setting-link" id="test-notification" type="button">Send a test notification</button>
           <span class="setting-note" id="test-note" role="status"></span>
         </div>
-        <span class="switch"><input type="checkbox" role="switch" id="notify-toggle" aria-describedby="notify-hint" checked><span></span></span>
+        <span class="switch"><input type="checkbox" role="switch" id="notify-toggle" aria-labelledby="notify-label" aria-describedby="notify-hint" checked><span></span></span>
       </li>
     </ul>
   </aside>
