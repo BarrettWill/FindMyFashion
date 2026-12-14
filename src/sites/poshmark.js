@@ -46,6 +46,17 @@ function detectBlock(html) {
   return null;
 }
 
+// Whether a listing in the feed is still for sale, from its own page, which
+// says so in a tag for the listing: "instock" or "oos" (sold out).
+function listingStatus(html, httpStatus) {
+  if (httpStatus === 404 || httpStatus === 410) return 'ended';
+  if (/Just a moment|challenge-platform|px-captcha|captcha-delivery/i.test(html) && !/product:availability/.test(html)) return null;
+  const tag = html.match(/property="product:availability"\s+content="([a-z]+)"/i)?.[1]?.toLowerCase();
+  if (tag === 'oos') return 'sold';
+  if (tag === 'instock') return 'available';
+  return null;
+}
+
 // An empty search still shows the sort menu, just with no listings.
 function isEmptyResult(html) {
   return /sort-by__menu-row/.test(html) && !HAS_LISTINGS.test(html);
@@ -105,4 +116,5 @@ export const poshmark = {
   isEmptyResult,
   parse,
   matches,
+  listingStatus,
 };

@@ -27,6 +27,7 @@
 // @property {string}  url
 // @property {string|null} condition
 // @property {string|null} [size]  the listing's own size, on sites that give one
+// @property {'sold'|'ended'} [status]  set on feed rows once the listing sells or is taken down
 //
 // @typedef {Object} SiteAdapter
 // @property {string}   id
@@ -38,6 +39,8 @@
 // @property {(doc: Document, s: Search) => Listing[]} parse   runs in the offscreen document (needs DOMParser)
 // @property {(l: Listing, s: Search) => boolean} matches     final client-side filter
 // @property {boolean} [sendCookies]  false to fetch without the user's cookies for the site (default true)
+// @property {(html: string, httpStatus: number) => 'sold'|'ended'|'available'|null} [listingStatus]
+//           reads a listing's own page, so the feed can mark it Sold; sites without it aren't rechecked
 
 import { ebay } from './ebay.js';
 import { vinted } from './vinted.js';

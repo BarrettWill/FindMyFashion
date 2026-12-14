@@ -66,6 +66,18 @@ function detectBlock(html) {
   return null;
 }
 
+// Whether a listing in the feed is still for sale, from its own page.
+// 'sold', 'ended' (taken down without selling), 'available', or null when
+// the page doesn't say (a bot check, a layout eBay hasn't used before).
+function listingStatus(html, httpStatus) {
+  if (httpStatus === 404 || httpStatus === 410) return 'ended';
+  if (detectBlock(html)) return null;
+  if (/This (?:listing|item) (?:was )?sold on|This item is out of stock/i.test(html)) return 'sold';
+  if (/This listing (?:was ended|has ended|ended)\b|is no longer available|We looked everywhere/i.test(html)) return 'ended';
+  if (/"availability"\s*:\s*"https?:\/\/schema\.org\/InStock"|id="binBtn_btn|>\s*(?:Buy It Now|Place bid)\s*</i.test(html)) return 'available';
+  return null;
+}
+
 function isEmptyResult(html) {
   return /No exact matches found|0 results found|class="srp-save-null-search/i.test(html);
 }
@@ -161,4 +173,5 @@ export const ebay = {
   isEmptyResult,
   parse,
   matches,
+  listingStatus,
 };
