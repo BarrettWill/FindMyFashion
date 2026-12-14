@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Find My Fashion (dev)",
+  "name": "Find My Fashion",
   "version": "0.1.0",
-  "description": "Desktop alerts for new second-hand listings, starting with eBay.",
+  "description": "Save a search and get a desktop alert as soon as a new eBay listing matches it. Checks every minute.",
   "minimum_chrome_version": "120",
   "permissions": ["storage", "alarms", "notifications", "offscreen"],
   "host_permissions": [
