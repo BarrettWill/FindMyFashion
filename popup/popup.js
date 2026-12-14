@@ -667,6 +667,8 @@ api.onChanged(() => {
 });
 
 await reload();
+// Design preview only: a list of patterns for the email, under the popup.
+if (!isExtension) (await import('./mock-patterns.js')).showPatternGallery();
 await renderAccess();
 await api.clearUnread();
 await send('clearBadge');
