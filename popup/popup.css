@@ -579,23 +579,36 @@ main, .filter-menu {
 
 .price-line { display: flex; align-items: baseline; gap: 8px; margin: 0; }
 .price { font: 800 var(--step-2)/1.1 var(--num); color: var(--ink); }
-.cond { color: var(--muted); font-size: var(--step--1); }
+.cond { color: var(--muted); font-size: var(--step--1); white-space: nowrap; }
 /* Sold or taken down since it was found: a stamp beside the price, and the
    listing fades so live ones stand out. */
 .sold-tag {
+  position: relative;
+  isolation: isolate;
   align-self: center;
-  padding: 1px 7px 2px;
-  border-radius: 4px;
-  background: var(--sold-bg);
+  margin: 0 8px 0 6px;
+  padding: 2px 3px;
   color: var(--sold-ink);
-  font: 900 var(--step--1)/1.2 var(--text);
-  rotate: -4deg;
+  font: 900 var(--step--1)/1.1 var(--text);
+  rotate: -6deg;
+  filter: drop-shadow(0 2px 2px var(--splat-shadow));
+}
+/* The same paint splat as the buttons, in red, with the word in the middle. */
+.sold-tag::before {
+  content: "";
+  position: absolute;
+  inset: -13px -12px;
+  z-index: -1;
+  background: var(--sold-bg);
+  -webkit-mask: url(splats/button-a.svg) center / 100% 100% no-repeat;
+  mask: url(splats/button-a.svg) center / 100% 100% no-repeat;
 }
 .item[data-status] .thumb,
 .item[data-status] .price,
 .item[data-status] .title { opacity: 0.55; }
 .item[data-status] .price { text-decoration: line-through; text-decoration-thickness: 2px; }
-.item[data-status="ended"] .sold-tag { background: var(--muted); color: var(--bg, #fff); }
+.item[data-status="ended"] .sold-tag { color: var(--bg, #fff); }
+.item[data-status="ended"] .sold-tag::before { background: var(--muted); }
 /* One line, cut with an ellipsis; hovering shows the full title. */
 .title {
   margin: 2px 0 0;
