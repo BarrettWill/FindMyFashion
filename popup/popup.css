@@ -557,7 +557,7 @@ main, .filter-menu {
 
 .empty { padding: 32px 24px; color: var(--muted); }
 .empty strong { display: block; color: var(--ink); font-size: var(--step-1); margin-bottom: 4px; }
-.empty .btn { margin-top: 22px; }
+.empty .btn { margin-top: 36px; } /* room for the splat's upper arms */
 
 /* Searches */
 
@@ -614,7 +614,7 @@ main, .filter-menu {
 .field .optional { font-weight: 400; }
 .search-extra { margin: 0; color: var(--muted); font-size: var(--step--1); grid-column: 1; }
 .search-extra b { color: var(--ink); font-weight: 600; }
-.form-actions { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.form-actions { display: flex; align-items: center; gap: 8px; margin-top: 24px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before { transition: none !important; }
