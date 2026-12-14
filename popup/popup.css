@@ -22,6 +22,7 @@
   --error: #B0174A;
   --dot-idle: #DDE0E6;
   --scroll-thumb: #F08AAE;
+  --contact: #005CFF;     /* bright blue: reads on white (4.8:1) */
   --hot-text: #C81E57;    /* "Just now" */
 
   --num: "Bahnschrift Condensed", "Bahnschrift", "DIN Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
@@ -59,6 +60,7 @@ html[data-theme="dark"] {
   --error: #FF6B9A;
   --dot-idle: #23262E;
   --scroll-thumb: #B8285C;
+  --contact: #FFE81A;     /* bright yellow on black */
   --hot-text: #FF5C97;
   color-scheme: dark;
 }
@@ -88,7 +90,7 @@ button, input, select { font: inherit; color: inherit; }
 /* Interactive dot grid sits behind everything; rows are slightly see-through
    so the glow shows faintly under the list as well as in the open areas. */
 .dots { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-.top, .tabs-row, #access, #health, main { position: relative; z-index: 1; }
+.contact, .top, .tabs-row, #access, #health, main { position: relative; z-index: 1; }
 
 /* Opened as a normal page (design preview): frame the popup at its real
    size and label it, so the page around it isn't mistaken for the popup. */
@@ -121,6 +123,18 @@ a, button, select, label, summary,
 a *, button * { cursor: var(--cursor-click) !important; }
 button:disabled, button:disabled * { cursor: var(--cursor) !important; }
 input:not([type="checkbox"]):not([type="radio"]), textarea { cursor: text !important; }
+
+/* Contact line at the very top, straight on the background: bright blue
+   on white, bright yellow on black. */
+.contact {
+  margin: 0;
+  padding: 6px 16px 0;
+  color: var(--contact);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
 
 /* Header */
 
