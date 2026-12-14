@@ -678,6 +678,20 @@ main, .filter-menu {
 .search-actions { grid-row: 1 / span 2; align-self: start; grid-column: 2; display: flex; gap: 12px; align-items: center; }
 
 .switch { position: relative; width: 32px; height: 18px; }
+
+/* Per-search desktop alerts: a bell, crossed out when off. */
+.bell {
+  display: grid; place-items: center;
+  width: 26px; height: 26px; margin: -4px -6px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--ink);
+}
+.bell svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bell .slash { display: none; }
+.bell[aria-pressed="false"] { color: var(--muted); }
+.bell[aria-pressed="false"] .slash { display: inline; }
+.bell[data-all-off] { opacity: 0.4; }
+.bell:hover { background: var(--row-bg-hover); }
+.bell:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .switch span {
   position: absolute; inset: 0; border-radius: 9px; background: var(--rule);

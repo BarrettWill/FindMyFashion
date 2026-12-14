@@ -405,7 +405,7 @@ function renderSearches() {
 
     list.append(el('li', { class: 'search', 'data-paused': String(Boolean(s.paused)) },
       el('p', { class: 'search-name' }, s.keywords),
-      el('p', { class: 'search-filters' }, `${s.site && s.site !== ALL_SITES ? `${siteName(s.site)}. ` : ''}${filtersText(s)}.${s.paused ? ' Paused.' : ''}`),
+      el('p', { class: 'search-filters' }, `${s.site && s.site !== ALL_SITES ? `${siteName(s.site)}. ` : ''}${filtersText(s)}.${s.paused ? ' Paused.' : ''}${s.alerts === false ? ' No desktop alerts.' : ''}`),
       s.alsoKeywords?.length ? el('p', { class: 'search-extra' }, el('b', {}, 'Also: '), s.alsoKeywords.join(', ')) : null,
       s.exclude?.length ? el('p', { class: 'search-extra' }, el('b', {}, 'Leaving out: '), s.exclude.join(', ')) : null,
       s.sizes?.length ? el('p', { class: 'search-extra' }, el('b', {}, 'Sizes: '), s.sizes.join(', ')) : null,
@@ -424,12 +424,38 @@ function renderSearches() {
           }),
           el('span', { 'aria-hidden': 'true' }),
         ),
+        alertsButton(s),
         el('button', { class: 'btn-link', type: 'button', onclick: () => openForm(s) }, 'Edit'),
         del,
       ),
       s.lastError && !s.paused ? el('p', { class: 'search-error' }, s.lastError) : null,
     ));
   }
+}
+
+// Bell: desktop alerts on or off for one search. New matches still reach
+// the feed either way. The menu's switch turns alerts off for every search.
+const BELL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/><path class="slash" d="M4 4l16 16"/></svg>';
+
+function alertsButton(s) {
+  const on = s.alerts !== false;
+  const allOff = !state.notificationsOn;
+  const btn = el('button', {
+    class: 'bell',
+    type: 'button',
+    'aria-pressed': String(on),
+    'data-all-off': allOff ? '' : null,
+    'aria-label': `Desktop alerts for ${s.keywords}`,
+    title: allOff
+      ? 'Desktop alerts are off for every search in the menu'
+      : on ? 'Desktop alerts on. Click to stop alerts for this search' : 'Desktop alerts off. Click to turn them on for this search',
+    onclick: async () => {
+      await api.updateSearch(s.id, { alerts: !on });
+      await reload();
+    },
+  });
+  btn.innerHTML = BELL;
+  return btn;
 }
 
 // Form
@@ -550,10 +576,10 @@ async function checkNow() {
 // Data
 
 async function reload() {
-  const [searches, feed, pins, health, meta] = await Promise.all([
-    api.getSearches(), api.getFeed(), api.getPins(), api.getHealth(), api.getMeta(),
+  const [searches, feed, pins, health, meta, notificationsOn] = await Promise.all([
+    api.getSearches(), api.getFeed(), api.getPins(), api.getHealth(), api.getMeta(), api.getNotificationsOn(),
   ]);
-  state = { searches, feed, pins, health, meta };
+  state = { searches, feed, pins, health, meta, notificationsOn };
   renderStatus();
   renderHealth();
   renderFeed();
@@ -599,7 +625,10 @@ $('settings').addEventListener('keydown', (e) => {
 });
 
 $('notify-toggle').checked = await api.getNotificationsOn();
-$('notify-toggle').addEventListener('change', (e) => api.setNotificationsOn(e.target.checked));
+$('notify-toggle').addEventListener('change', async (e) => {
+  await api.setNotificationsOn(e.target.checked);
+  await reload(); // the bells show when every search's alerts are off
+});
 
 // Settings: send a sample desktop notification, to check Windows shows them.
 $('test-notification').addEventListener('click', async () => {

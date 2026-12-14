@@ -13,9 +13,11 @@ export async function notificationsOn() {
   return notifications !== false;
 }
 
+// A search can also have its own alerts turned off (alerts: false). Its new
+// listings still go to the feed and the toolbar count.
 export async function notify(search, siteName, listings, searchUrl, { force = false } = {}) {
   if (!listings.length) return;
-  if (!force && !(await notificationsOn())) return;
+  if (!force && (search.alerts === false || !(await notificationsOn()))) return;
   const id = `fmf-${search.id}-${Date.now()}`;
   let options;
   let url;

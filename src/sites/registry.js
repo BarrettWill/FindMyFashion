@@ -13,6 +13,7 @@
 // @property {"any"|"new"|"used"} condition
 // @property {string}  domain      "any" (the user's own country site, items from anywhere that ship to them), or a country site such as "ebay.co.uk" on searches saved before the Region option was removed
 // @property {boolean} paused
+// @property {boolean} [alerts]    false to skip desktop alerts for this search (it still fills the feed)
 // @property {boolean} seeded      false until the first poll has marked existing results as seen
 // @property {Object<string,boolean>} [seededOn]  per site, for "all" searches
 // @property {Object<string,number>}  [checkedOn] last check per site, for "all" searches
