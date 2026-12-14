@@ -1,45 +1,72 @@
-# Find My Fashion (dev)
+# Find My Fashion
 
-Browser extension (Manifest V3) for Firefox and Chrome that alerts you on your desktop to new eBay listings. Built so other marketplaces plug in as one file each.
+A browser extension for Firefox and Chrome that watches eBay for you and pops up a desktop alert when a new listing matches something you're looking for. Save a search like "carhartt detroit jacket" under $90, and it checks every minute so you see new listings before everyone else.
 
-## Load it in Firefox
+Vinted, Mercari and Depop are planned next.
 
+## What it does
+
+- **Saved searches**: up to 25 at once. Each has keywords, other names for the item, words to leave out, a max price and a condition (any, new or used). Pause one without deleting it.
+- **Checks every minute**: searches all of eBay, including sellers abroad who ship to you.
+- **Desktop alerts**: a pop-up in the corner of your screen for each new match, and a count of new listings on the toolbar icon. Alerts only cover listings posted after you saved the search, never the ones already there.
+- **New feed**: every match in one list, newest first, with photo, price and how long ago it was listed. Titles are trimmed of seller filler like "RARE!!" and "FAST SHIPPING".
+- **Settings**: a menu in the top left with a black background option, desktop alerts on or off, and a test alert button.
+- **Syncs**: your searches and the black background setting follow you to other computers signed in to the same Firefox or Google account. No separate account needed, and nothing is sent anywhere except your browser's own sync.
+
+## Install it
+
+It isn't in the browser add-on stores yet, so you load it from this folder.
+
+**Chrome**
+1. Download this repo (**Code** > **Download ZIP**) and unzip it, or clone it.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Choose **Load unpacked** and pick the `FindMyFashion` folder.
+4. Pin Find My Fashion from the extensions (puzzle piece) menu, open it and add a search.
+
+**Firefox**
 1. Open `about:debugging#/runtime/this-firefox`.
-2. Choose **Load Temporary Add-on** and pick `manifest.json` in this folder.
-3. Pin Find My Fashion from the extensions (puzzle piece) menu and open it. If it says it needs access to eBay, choose **Allow access to eBay**.
+2. Choose **Load Temporary Add-on** and pick `manifest.json` in the folder.
+3. Pin Find My Fashion and open it. If it asks for access to eBay, choose **Allow access to eBay**.
 
-A temporary add-on is removed when Firefox restarts. After pulling changes, choose **Reload** on its card in `about:debugging`.
+Firefox removes a temporary add-on when it restarts, so you'll need to load it again.
 
-## Load it in Chrome
+**Not seeing alerts?** Desktop notifications must be on for your browser in Windows (or macOS) settings. Use **Send a test notification** in the settings menu to check.
 
-1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Choose **Load unpacked** and pick this `FindMyFashion` folder.
-3. Pin Find My Fashion, open it, and add a search.
+**After updating** (pulling or downloading a new version), reload the extension: the reload arrow on its card in `chrome://extensions`, or **Reload** in Firefox's `about:debugging`. The toolbar icon and code only change after a reload.
 
-The first check marks everything already listed as seen. Alerts start with listings posted after that.
+## For developers
 
-## How it works
+No build step: the extension runs straight from the source files.
 
-- `src/background.js`: a 30-second heartbeat (`chrome.alarms`) that runs the scheduler.
-- `src/core/scheduler.js`: picks due searches (each at most once a minute), spaces requests to a site 4 s apart, dedupes, alerts.
-- `src/core/parser-bridge.js` + `offscreen/`: Chrome's service worker has no `DOMParser`, so HTML is parsed in an offscreen document. Firefox runs a background page and parses in place.
-- `src/core/store.js`: search settings and the theme in `chrome.storage.sync`, so they follow the user to other computers signed in to the same Firefox or Google account. Seen IDs, the feed, checking state and site health stay in `chrome.storage.local`, so each computer checks on its own. Nothing goes anywhere but the browser's own sync.
-- `src/core/notifier.js`: desktop notifications and the badge count.
+### How it works
+
+- `src/background.js`: a 30-second heartbeat (`chrome.alarms`) that runs the scheduler, plus the test alert.
+- `src/core/scheduler.js`: picks due searches (each at most once a minute), spaces requests to a site 4 s apart, skips listings it has seen, and alerts.
+- `src/core/parser-bridge.js` and `offscreen/`: Chrome's service worker has no `DOMParser`, so HTML is parsed in an offscreen document. Firefox runs a background page and parses in place.
+- `src/core/store.js`: search definitions and the theme go in `chrome.storage.sync`, one item per search. Seen listings, the feed, checking state, site health and the desktop alerts switch stay in `chrome.storage.local`, so each computer checks on its own. Changing a search's criteria resets its seen listings.
+- `src/core/notifier.js`: desktop notifications and the toolbar badge (dark green, "99+" above 99).
+- `src/core/titles.js`: trims seller filler from listing titles for the feed and alerts.
 - `src/sites/`: one adapter per marketplace.
-- `popup/`: the UI. Opened as a normal web page, it uses sample data from `mock.js` (`?state=empty`, `?state=new`, `?state=blocked`).
+- `popup/`: the UI. Opened as a normal web page, it uses sample data from `mock.js` (`?state=empty`, `?state=new`, `?state=blocked`), so you can design it in any browser.
 
-## Renaming
+### Look and feel
+
+- **Font**: Nunito, bundled in `popup/fonts/` under the SIL Open Font License so it works offline.
+- **Colours**: lime splats (`#8DC63F`) with dark green labels on the white background, electric blue (`#1E90FF`) on black. They're CSS variables at the top of `popup/popup.css`.
+- **Splats**: the shapes behind buttons and the selected tab, and the toolbar icon, come from `tools/make-splats.mjs`. Run `node tools/make-splats.mjs` to redraw them, and change a `seed` for a different shape. The SVGs in `popup/splats/` are CSS masks, so their colour comes from `popup.css`. The PNGs in `icons/` were rendered from `popup/splats/icon.svg` in lime.
+
+### Renaming
 
 The product name lives in two places: `APP_NAME` in `src/brand.js` (everything the popup shows) and `name` plus `action.default_title` in `manifest.json` (the browser's toolbar and extension list).
 
-## Splats
-
-The paint splats behind buttons and the selected tab, and the toolbar icon, come from `tools/make-splats.mjs`. Run `node tools/make-splats.mjs` to redraw them; change a `seed` to get a different shape. The SVGs land in `popup/splats/` and are used as CSS masks, so their colour is set in `popup.css`. The PNG icons in `icons/` were rendered from `popup/splats/icon.svg`, in the light-theme splat lime (`#8DC63F`).
-
-## Add a marketplace
+### Add a marketplace
 
 1. Copy `src/sites/ebay.js` to `src/sites/<site>.js` and implement the `SiteAdapter` contract documented in `src/sites/registry.js`: `buildSearchUrl`, `detectBlock`, `isEmptyResult`, `parse`, `matches`.
 2. Register it in `SITES` in `registry.js` and remove it from `COMING_SOON`.
 3. Add the site's domains to `host_permissions` in `manifest.json`.
 
-Nothing else changes: the scheduler, store, notifier and popup are site-agnostic.
+Nothing else changes: the scheduler, store, notifier and popup work with any site.
+
+## Contact
+
+wfbarrett.nyc@gmail.com
