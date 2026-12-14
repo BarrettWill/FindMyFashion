@@ -131,8 +131,7 @@ export async function deleteSearch(id) {
 // Drops this computer's data for a search: its state, seen ids and feed rows.
 export async function forgetSearch(id) {
   await local().remove([STATE_PREFIX + id, `seen:${id}`]);
-  const feed = (await getFeed()).filter((f) => f.searchId !== id);
-  await set('feed', feed);
+  await changeFeed((feed) => feed.filter((f) => f.searchId !== id));
 }
 
 // Settings that follow the user between computers, such as the theme.
@@ -169,12 +168,49 @@ export async function markSeen(searchId, listings) {
 
 export const getFeed = () => get('feed', []);
 
+// Checks for new listings and for sold ones run side by side, so changes to
+// the feed are made one at a time: neither overwrites the other's.
+// Pins are changed the same way.
+let listQueue = Promise.resolve();
+function changeList(key, change) {
+  const run = listQueue.then(async () => {
+    await set(key, await change(await get(key, [])));
+  });
+  listQueue = run.catch(() => {});
+  return run;
+}
+const changeFeed = (change) => changeList('feed', change);
+
 export async function addToFeed(entries) {
-  const feed = [...entries, ...(await getFeed())].slice(0, FEED_LIMIT);
-  await set('feed', feed);
+  await changeFeed((feed) => [...entries, ...feed].slice(0, FEED_LIMIT));
   const unread = (await get('unread', 0)) + entries.length;
   await set('unread', unread);
   return unread;
+}
+
+// Records what a recheck found for a listing, on every feed row showing it
+// (the same listing can match more than one search).
+// Pinned copies are updated too.
+export async function updateFeedListing(site, id, patch) {
+  const apply = (list) => list.map((f) => (f.site === site && f.id === id ? { ...f, ...patch } : f));
+  await changeFeed(apply);
+  await changeList('pins', apply);
+}
+
+// Pinned listings, newest pin first. They're copies, kept apart from the
+// feed, so they stay after the feed's 100-listing limit drops them or their
+// search is deleted.
+const PIN_LIMIT = 200;
+export const getPins = () => get('pins', []);
+export const pinKey = (l) => `${l.site}:${l.id}`;
+
+// Pins the listing, or unpins it if it's already pinned.
+export function togglePin(listing) {
+  return changeList('pins', (pins) => {
+    const key = pinKey(listing);
+    if (pins.some((p) => pinKey(p) === key)) return pins.filter((p) => pinKey(p) !== key);
+    return [{ ...listing, pinnedAt: Date.now() }, ...pins].slice(0, PIN_LIMIT);
+  });
 }
 
 export const getUnread = () => get('unread', 0);

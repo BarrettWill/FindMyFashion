@@ -1,7 +1,7 @@
 // Decides which searches are due and polls them, politely: sites run in
 // parallel, but requests to one site are spaced out with jitter.
 
-import { getSite, sitesFor } from '../sites/registry.js';
+import { SITES, getSite, sitesFor } from '../sites/registry.js';
 import * as store from './store.js';
 import { parseListings } from './parser-bridge.js';
 import { notify, setBadge } from './notifier.js';
@@ -9,6 +9,12 @@ import { notify, setBadge } from './notifier.js';
 const MIN_INTERVAL_MS = 60_000;   // each search at most once a minute
 const SITE_GAP_MS = 4_000;        // gap between requests to the same site
 const MAX_PER_SITE_PER_TICK = 6;  // keeps one tick well under the worker's lifetime
+
+// Listings in the feed are rechecked so they can be marked Sold: each one
+// every 15 minutes for its first 3 days, one listing per site per tick.
+const RECHECK_EVERY_MS = 15 * 60_000;
+const RECHECK_FOR_MS = 3 * 864e5;
+const RECHECK_PINNED_FOR_MS = 14 * 864e5; // pinned listings: two weeks
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const jitter = () => Math.floor(Math.random() * 1500);
@@ -26,7 +32,10 @@ export async function pollDue({ force = false } = {}) {
     const bySite = {};
     for (const s of active) for (const siteId of sitesFor(s)) (bySite[siteId] ||= []).push(s);
 
-    await Promise.all(Object.entries(bySite).map(async ([siteId, searches]) => {
+    // Every site, even one with no active searches, so listings already in
+    // the feed keep being rechecked for Sold.
+    await Promise.all(Object.keys(SITES).map(async (siteId) => {
+      const searches = bySite[siteId] ?? [];
       // Each other name is its own request, so it counts toward the spacing.
       const requests = searches.reduce((n, s) => n + phrasings(s).length, 0);
       const interval = Math.max(MIN_INTERVAL_MS, requests * SITE_GAP_MS);
@@ -39,6 +48,7 @@ export async function pollDue({ force = false } = {}) {
         if (i > 0) await sleep(SITE_GAP_MS + jitter());
         await pollOne(siteId, search);
       }
+      await recheckOne(siteId, now, due.length > 0);
     }));
 
     await store.setMeta({ lastTickAt: Date.now() });
@@ -74,6 +84,37 @@ async function fetchListings(site, siteId, search, keywords) {
     throw new Error(`Couldn't read ${site.name}'s results page. Its layout may have changed.`);
   }
   return parsed;
+}
+
+// Rechecks the feed listing from this site that has waited longest, and
+// marks it Sold (or Ended) when its page says so. Failures are ignored: the
+// listing is simply tried again later, and site health isn't affected.
+async function recheckOne(siteId, now, afterSearch) {
+  const site = getSite(siteId);
+  if (!site.listingStatus) return;
+  const lastLook = (f) => f.statusCheckedAt ?? f.foundAt;
+  const pins = await store.getPins();
+  const pinned = new Set(pins.map(store.pinKey));
+  const [item] = [...pins, ...(await store.getFeed())]
+    .filter((f) => f.site === siteId && !f.status && now - lastLook(f) >= RECHECK_EVERY_MS
+      && now - f.foundAt < (pinned.has(store.pinKey(f)) ? RECHECK_PINNED_FOR_MS : RECHECK_FOR_MS))
+    .sort((a, b) => lastLook(a) - lastLook(b));
+  if (!item) return;
+
+  if (afterSearch) await sleep(SITE_GAP_MS + jitter());
+  let status = null;
+  try {
+    const credentials = site.sendCookies === false ? 'omit' : 'include';
+    const res = await fetch(item.url, { credentials, headers: { Accept: 'text/html' } });
+    const html = res.ok ? await res.text() : '';
+    status = res.ok || res.status === 404 || res.status === 410 ? site.listingStatus(html, res.status) : null;
+  } catch {
+    status = null;
+  }
+  const checkedAt = Date.now();
+  await store.updateFeedListing(siteId, item.id, status === 'sold' || status === 'ended'
+    ? { status, statusAt: checkedAt, statusCheckedAt: checkedAt }
+    : { statusCheckedAt: checkedAt });
 }
 
 async function pollOne(siteId, search) {
