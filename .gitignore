@@ -4,3 +4,17 @@
 *.pem
 .DS_Store
 Thumbs.db
+
+# Keys and local config (e.g. if the official eBay API is added later)
+.env
+.env.*
+
+# Packaged and built extensions
+*.xpi
+web-ext-artifacts/
+dist/
+
+# Editors and tools
+.vscode/
+.idea/
+*.log
