@@ -17,7 +17,7 @@
   --rule: #DDE0E6;
   --fresh: #E2336B;
   /* Splats: lime paint with dark green labels, like the 1cland site.
-     The black background uses electric blue instead. */
+     The black background uses the same lime. */
   --splat: #8DC63F;
   --splat-ink: #0B5E2A;   /* label on a splat (3.9:1, fine for large bold text) */
   --splat-pale: #D9EDBF;  /* hover tints */
@@ -63,10 +63,10 @@ html[data-theme="dark"] {
   --ink: #F2F3F6;
   --muted: #9AA1AE;
   --rule: #2A2E37;
-  --splat: #1E90FF;        /* electric blue splats on black */
-  --splat-ink: #00224D;
-  --splat-pale: #0F2E52;
-  --splat-bright: #1E90FF;
+  --splat: #8DC63F;        /* the same lime splats as on white */
+  --splat-ink: #0B5E2A;
+  --splat-pale: #1E3311;   /* hover tints: a dark lime, so they don't glare on black */
+  --splat-bright: #8DC63F;
   --splat-shadow: rgba(0, 0, 0, 0.6);
   --warn-ink: #FFC27A;
   --warn-bg: #2E1D05;

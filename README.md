@@ -54,7 +54,7 @@ No build step: the extension runs straight from the source files.
 ### Look and feel
 
 - **Font**: Nunito, bundled in `popup/fonts/` under the SIL Open Font License so it works offline.
-- **Colours**: lime splats (`#8DC63F`) with dark green labels on the white background, electric blue (`#1E90FF`) on black. They're CSS variables at the top of `popup/popup.css`.
+- **Colours**: lime splats (`#8DC63F`) with dark green labels, on both the white and the black background. They're CSS variables at the top of `popup/popup.css`.
 - **Splats**: the shapes behind buttons and the selected tab, and the toolbar icon, come from `tools/make-splats.mjs`. Run `node tools/make-splats.mjs` to redraw them, and change a `seed` for a different shape. The SVGs in `popup/splats/` are CSS masks, so their colour comes from `popup.css`. The PNGs in `icons/` were rendered from `popup/splats/icon.svg` in lime. The store icon is separate: `store/store-icon.png`, drawn in `store/store-icon.svg`.
 
 ### Renaming
