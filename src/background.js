@@ -71,4 +71,7 @@ async function sendTestNotification() {
   };
   const search = { id: 'test', keywords: `${latest?.keywords ?? 'carhartt detroit jacket'} (test)` };
   await notify(search, 'eBay', [listing], listing.url, { force: true });
+  // Show the toolbar number too, one more than now. Opening the popup clears
+  // it as usual; the test listing isn't added to the feed.
+  await setBadge((await getUnread()) + 1);
 }
