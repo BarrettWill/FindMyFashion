@@ -39,7 +39,7 @@ function smoothPath(points) {
   return `${d}Z`;
 }
 
-function splat({ seed, width, height, rx, ry, arms, droplets, reach: reachRange = [1.18, 1.5] }) {
+export function splat({ seed, width, height, rx, ry, arms, droplets, reach: reachRange = [1.18, 1.5], angles = null, armWidth = 1 }) {
   const rand = rng(seed);
   const cx = width / 2;
   const cy = height / 2;
@@ -60,7 +60,8 @@ function splat({ seed, width, height, rx, ry, arms, droplets, reach: reachRange 
   // Arms: spread around the body, each a tapered neck with a round end.
   const tips = [];
   for (let i = 0; i < arms; i++) {
-    const a = ((i + 0.2 + rand() * 0.6) / arms) * Math.PI * 2;
+    const spread = ((i + 0.2 + rand() * 0.6) / arms) * Math.PI * 2;
+    const a = angles ? angles[i] + (rand() - 0.5) * 0.2 : spread;
     const reach = reachRange[0] + rand() * (reachRange[1] - reachRange[0]);
     const dir = [Math.cos(a), Math.sin(a)];
     const at = (r) => [cx + dir[0] * rx * r, cy + dir[1] * ry * r];
@@ -68,7 +69,7 @@ function splat({ seed, width, height, rx, ry, arms, droplets, reach: reachRange 
     const end = at(reach);
     const len = Math.hypot(end[0] - start[0], end[1] - start[1]);
     const n = [-(end[1] - start[1]) / len, (end[0] - start[0]) / len];
-    const w0 = unit * (0.36 + rand() * 0.14);
+    const w0 = unit * (0.36 + rand() * 0.14) * armWidth;
     const w1 = unit * (0.1 + rand() * 0.06);
     const blob = unit * (0.15 + rand() * 0.08);
     parts.push(
@@ -92,16 +93,25 @@ function splat({ seed, width, height, rx, ry, arms, droplets, reach: reachRange 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">${parts.join('')}</svg>\n`;
 }
 
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main();
+
+function main() {
 const out = (rel, text) => {
   const file = join(root, rel);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, text);
 };
 
-// Wide splats for buttons; the shorter one sits behind the active tab.
-out('popup/splats/button-a.svg', splat({ seed: 115, width: 200, height: 130, rx: 76, ry: 44, arms: 6, droplets: 3, reach: [1.1, 1.32] }));
-out('popup/splats/button-b.svg', splat({ seed: 29, width: 240, height: 110, rx: 82, ry: 30, arms: 7, droplets: 4 }));
+// Button splats: a "tight blot" that hugs the label, with its arms pointing
+// up and down rather than out to the sides. Two seeds, so neighbouring
+// buttons don't look stamped from the same shape. The short one sits behind
+// the active tab.
+const D = Math.PI / 180;
+const blot = { width: 150, height: 110, rx: 64, ry: 34, arms: 5, droplets: 2, reach: [1.15, 1.4], angles: [-125, -80, -40, 65, 110].map((a) => a * D) };
+out('popup/splats/button-a.svg', splat({ seed: 1, ...blot }));
+out('popup/splats/button-b.svg', splat({ seed: 3, ...blot }));
 out('popup/splats/tab.svg', splat({ seed: 47, width: 170, height: 84, rx: 56, ry: 22, arms: 5, droplets: 2 }));
 // Square splat for the toolbar icon.
 out('popup/splats/icon.svg', splat({ seed: 7, width: 128, height: 128, rx: 36, ry: 36, arms: 7, droplets: 3 }));
 console.log('splats written');
+}

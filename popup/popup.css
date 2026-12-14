@@ -273,7 +273,7 @@ input:not([type="checkbox"]):not([type="radio"]), textarea { cursor: text !impor
 .btn-primary::before {
   content: "";
   position: absolute;
-  inset: -24px -30px;
+  inset: -40px -16px; /* about the 150:110 shape of the splat at label size */
   z-index: -1;
   background: var(--splat);
   -webkit-mask: url(splats/button-a.svg) center / 100% 100% no-repeat;
@@ -284,7 +284,6 @@ input:not([type="checkbox"]):not([type="radio"]), textarea { cursor: text !impor
 .btn-primary.alt::before {
   -webkit-mask-image: url(splats/button-b.svg);
   mask-image: url(splats/button-b.svg);
-  inset: -22px -34px;
   transform: rotate(2deg);
 }
 /* The whole button moves on hover and press, so the label wobbles and
