@@ -22,6 +22,7 @@
   --error: #B0174A;
   --dot-idle: #DDE0E6;
   --scroll-thumb: #F08AAE;
+  --price: #D65400;       /* bright orange, like a sale tag (3.9:1, large text) */
   --contact: #005CFF;     /* bright blue: reads on white (4.8:1) */
   --hot-text: #C81E57;    /* "Just now" */
 
@@ -60,6 +61,7 @@ html[data-theme="dark"] {
   --error: #FF6B9A;
   --dot-idle: #23262E;
   --scroll-thumb: #B8285C;
+  --price: #FF9A3D;
   --contact: #FFE81A;     /* bright yellow on black */
   --hot-text: #FF5C97;
   color-scheme: dark;
@@ -526,7 +528,7 @@ main, .filter-menu {
 }
 
 .price-line { display: flex; align-items: baseline; gap: 8px; margin: 0; }
-.price { font: 700 var(--step-2)/1.1 var(--num); color: var(--ink); }
+.price { font: 700 var(--step-2)/1.1 var(--num); color: var(--price); }
 .cond { color: var(--muted); font-size: var(--step--1); }
 .title {
   margin: 2px 0 0;
