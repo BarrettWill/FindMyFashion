@@ -10,9 +10,9 @@ const view = new URLSearchParams(location.search).get('state');
 const now = Date.now();
 
 let searches = view === 'empty' ? [] : [
-  { id: 's1', site: 'ebay', keywords: 'carhartt detroit jacket', alsoKeywords: ['carhartt j97', 'carhartt blanket lined jacket'], exclude: ['kids', 'replica'], maxPrice: 90, condition: 'any', domain: 'ebay.com', paused: false, seeded: true, lastCheckedAt: now - 12_000 },
+  { id: 's1', site: 'all', keywords: 'carhartt detroit jacket', alsoKeywords: ['carhartt j97', 'carhartt blanket lined jacket'], exclude: ['kids', 'replica'], maxPrice: 90, condition: 'any', domain: 'any', paused: false, seeded: true, lastCheckedAt: now - 12_000 },
   { id: 's2', site: 'ebay', keywords: 'le creuset dutch oven 24', alsoKeywords: ['le creuset casserole 24cm'], exclude: ['lid only'], maxPrice: 120, condition: 'used', domain: 'ebay.com', paused: false, seeded: true, lastCheckedAt: now - 40_000 },
-  { id: 's4', site: 'ebay', keywords: 'barbour bedale jacket', alsoKeywords: [], exclude: ['kids'], maxPrice: 150, condition: 'any', domain: 'ebay.com', paused: false, seeded: true, lastCheckedAt: now - 20_000 },
+  { id: 's4', site: 'ebay', keywords: 'barbour bedale jacket', alsoKeywords: [], exclude: ['kids'], maxPrice: 150, condition: 'any', domain: 'any', paused: false, seeded: true, lastCheckedAt: now - 20_000 },
   { id: 's5', site: 'ebay', keywords: 'kitchenaid artisan mixer', alsoKeywords: [], exclude: ['attachment'], maxPrice: 200, condition: 'used', domain: 'ebay.com', paused: false, seeded: true, lastCheckedAt: now - 25_000 },
   { id: 's6', site: 'ebay', keywords: 'levis 501 32x32', alsoKeywords: [], exclude: [], maxPrice: 40, condition: 'any', domain: 'ebay.com', paused: false, seeded: true, lastCheckedAt: now - 30_000 },
   { id: 's3', site: 'ebay', keywords: 'nintendo ds lite pink', alsoKeywords: [], exclude: [], maxPrice: null, condition: 'any', domain: 'ebay.com', paused: true, seeded: true },

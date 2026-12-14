@@ -14,6 +14,22 @@ const DOMAINS = {
   'ebay.com.au': 'AUD',
 };
 
+// "Anywhere" searches the eBay site for the user's own country (from the
+// browser's language, so prices come in their currency) with item location
+// set to worldwide. Picking a specific site keeps eBay's default for it,
+// which mostly shows sellers in that country.
+const LANGUAGE_DOMAINS = {
+  'en-GB': 'ebay.co.uk', 'en-IE': 'ebay.co.uk', 'en-CA': 'ebay.ca', 'fr-CA': 'ebay.ca',
+  'en-AU': 'ebay.com.au', 'en-NZ': 'ebay.com.au',
+  de: 'ebay.de', fr: 'ebay.fr', it: 'ebay.it', es: 'ebay.es',
+};
+
+export function resolveDomain(domain) {
+  if (DOMAINS[domain]) return domain;
+  const lang = globalThis.navigator?.language || 'en-US';
+  return LANGUAGE_DOMAINS[lang] || LANGUAGE_DOMAINS[lang.split('-')[0]] || 'ebay.com';
+}
+
 // eBay's LH_ItemCondition codes.
 const CONDITION_CODES = { new: '1000', used: '3000' };
 
@@ -25,12 +41,13 @@ function excludeTerms(exclude = []) {
 }
 
 function buildSearchUrl(search, keywords = search.keywords) {
-  const domain = DOMAINS[search.domain] ? search.domain : 'ebay.com';
+  const domain = resolveDomain(search.domain);
   const url = new URL(`https://www.${domain}/sch/i.html`);
   url.searchParams.set('_nkw', [keywords, excludeTerms(search.exclude)].filter(Boolean).join(' '));
   url.searchParams.set('_sop', '10'); // newly listed first
   url.searchParams.set('_ipg', '60');
   url.searchParams.set('rt', 'nc');
+  if (!DOMAINS[search.domain]) url.searchParams.set('LH_PrefLoc', '2'); // item location: worldwide
   if (search.maxPrice != null) url.searchParams.set('_udhi', String(search.maxPrice));
   const cond = CONDITION_CODES[search.condition];
   if (cond) url.searchParams.set('LH_ItemCondition', cond);
@@ -85,7 +102,7 @@ function textOf(root, selectors) {
 // depend on either, start from every link to an item page and read the
 // nearest result container around it.
 function parse(doc, search) {
-  const domain = DOMAINS[search.domain] ? search.domain : 'ebay.com';
+  const domain = resolveDomain(search.domain);
   const currency = DOMAINS[domain];
   const byId = new Map();
 
@@ -135,6 +152,7 @@ export const ebay = {
   id: 'ebay',
   name: 'eBay',
   domains: DOMAINS,
+  resolveDomain,
   buildSearchUrl,
   detectBlock,
   isEmptyResult,

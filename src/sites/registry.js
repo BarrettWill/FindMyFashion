@@ -4,15 +4,17 @@
 //
 // @typedef {Object} Search
 // @property {string}  id
-// @property {string}  site        adapter id, e.g. "ebay"
+// @property {string}  site        adapter id, e.g. "ebay", or "all" for every site
 // @property {string}  keywords
 // @property {string[]} [alsoKeywords] other names for the item; each is searched too
 // @property {string[]} [exclude]      skip listings whose title mentions any of these
 // @property {number|null} maxPrice
 // @property {"any"|"new"|"used"} condition
-// @property {string}  domain      site-specific region, e.g. "ebay.co.uk"
+// @property {string}  domain      region, e.g. "ebay.co.uk", or "any" for anywhere
 // @property {boolean} paused
 // @property {boolean} seeded      false until the first poll has marked existing results as seen
+// @property {Object<string,boolean>} [seededOn]  per site, for "all" searches
+// @property {Object<string,number>}  [checkedOn] last check per site, for "all" searches
 //
 // @typedef {Object} Listing
 // @property {string}  id          stable per-site listing id
@@ -44,6 +46,12 @@ export const COMING_SOON = [
   { id: 'mercari', name: 'Mercari' },
   { id: 'depop', name: 'Depop' },
 ];
+
+export const ALL_SITES = 'all';
+
+// The sites a search covers: one, or every registered site for "all", so a
+// marketplace added later is picked up by existing "all" searches.
+export const sitesFor = (search) => (search.site === ALL_SITES ? Object.keys(SITES) : [search.site]);
 
 export function getSite(id) {
   const site = SITES[id];

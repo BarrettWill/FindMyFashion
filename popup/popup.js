@@ -1,4 +1,4 @@
-import { SITES, COMING_SOON } from '../src/sites/registry.js';
+import { SITES, COMING_SOON, ALL_SITES } from '../src/sites/registry.js';
 import { startDots } from './dots.js';
 import { APP_NAME } from '../src/brand.js';
 
@@ -82,7 +82,7 @@ function freshness(ms) {
   return 'cold';
 }
 
-const siteName = (id) => SITES[id]?.name ?? id;
+const siteName = (id) => (id === ALL_SITES ? 'All sites' : SITES[id]?.name ?? id);
 const activeSearches = () => state.searches.filter((s) => !s.paused);
 
 function openUrl(url) {
@@ -265,11 +265,13 @@ function tickAges() {
 // Searches
 
 function filtersText(s) {
-  const currency = CURRENCY[SITES[s.site]?.domains?.[s.domain]] ?? '';
+  // Prices are compared in the currency of the eBay site the search uses.
+  const site = SITES[s.site] ?? SITES.ebay;
+  const currency = CURRENCY[site.domains[site.resolveDomain?.(s.domain) ?? s.domain]] ?? '';
   const parts = [];
   parts.push(s.maxPrice != null ? `Up to ${currency}${s.maxPrice}` : 'Any price');
   if (s.condition !== 'any') parts.push(s.condition);
-  parts.push(s.domain);
+  parts.push(s.domain === 'any' ? 'anywhere' : s.domain);
   return parts.join(', ');
 }
 
@@ -334,14 +336,19 @@ function renderSearches() {
 function fillSiteOptions() {
   const siteSelect = $('site-select');
   siteSelect.replaceChildren(
+    el('option', { value: ALL_SITES }, 'All sites'),
     ...Object.values(SITES).map((s) => el('option', { value: s.id }, s.name)),
     ...COMING_SOON.map((s) => el('option', { value: s.id, disabled: true }, `${s.name} (coming soon)`)),
   );
 }
 
 function fillDomainOptions(siteId, selected) {
-  const domains = Object.keys(SITES[siteId].domains);
-  $('domain-select').replaceChildren(...domains.map((d) => el('option', { value: d, selected: d === selected }, d)));
+  // Regions are eBay's for now; "Anywhere" is the default for every site.
+  const domains = Object.keys((SITES[siteId] ?? SITES.ebay).domains);
+  $('domain-select').replaceChildren(
+    el('option', { value: 'any', selected: !selected || selected === 'any' }, 'Anywhere'),
+    ...domains.map((d) => el('option', { value: d, selected: d === selected }, d)),
+  );
 }
 
 function openForm(search = null) {
@@ -353,8 +360,8 @@ function openForm(search = null) {
   form.elements.exclude.value = (search?.exclude ?? []).join(', ');
   form.elements.maxPrice.value = search?.maxPrice ?? '';
   form.elements.condition.value = search?.condition ?? 'any';
-  form.elements.site.value = search?.site ?? 'ebay';
-  fillDomainOptions(form.elements.site.value, search?.domain ?? 'ebay.com');
+  form.elements.site.value = search?.site ?? ALL_SITES;
+  fillDomainOptions(form.elements.site.value, search?.domain ?? 'any');
   $('save-search').textContent = search ? 'Save changes' : 'Save search';
   setKeywordsError(false);
   setAlsoError('');

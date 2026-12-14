@@ -31,7 +31,7 @@ export async function upsertSearch(search) {
     const prev = searches[i];
     const changed = ['keywords', 'alsoKeywords', 'exclude', 'maxPrice', 'condition', 'domain', 'site']
       .some((k) => JSON.stringify(prev[k] ?? null) !== JSON.stringify(search[k] ?? null));
-    searches[i] = changed ? { ...search, seeded: false } : search;
+    searches[i] = changed ? { ...search, seeded: false, seededOn: {}, checkedOn: {} } : search;
     if (changed) await local().remove(`seen:${search.id}`);
   }
   await set('searches', searches);

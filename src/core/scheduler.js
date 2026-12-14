@@ -1,7 +1,7 @@
 // Decides which searches are due and polls them, politely: sites run in
 // parallel, but requests to one site are spaced out with jitter.
 
-import { getSite } from '../sites/registry.js';
+import { getSite, sitesFor } from '../sites/registry.js';
 import * as store from './store.js';
 import { parseListings } from './parser-bridge.js';
 import { notify, setBadge } from './notifier.js';
@@ -22,15 +22,18 @@ export async function pollDue({ force = false } = {}) {
     const now = Date.now();
     const active = (await store.getSearches()).filter((s) => !s.paused);
     // More searches on a site means each one is checked a little less often.
-    const bySite = groupBy(active, (s) => s.site);
+    // An "all sites" search joins the queue of every site.
+    const bySite = {};
+    for (const s of active) for (const siteId of sitesFor(s)) (bySite[siteId] ||= []).push(s);
 
     await Promise.all(Object.entries(bySite).map(async ([siteId, searches]) => {
       // Each other name is its own request, so it counts toward the spacing.
       const requests = searches.reduce((n, s) => n + phrasings(s).length, 0);
       const interval = Math.max(MIN_INTERVAL_MS, requests * SITE_GAP_MS);
+      const last = (s) => s.checkedOn?.[siteId] ?? (s.site === siteId ? s.lastCheckedAt : 0) ?? 0;
       const due = searches
-        .filter((s) => force || !s.lastCheckedAt || now - s.lastCheckedAt >= interval)
-        .sort((a, b) => (a.lastCheckedAt || 0) - (b.lastCheckedAt || 0))
+        .filter((s) => force || !last(s) || now - last(s) >= interval)
+        .sort((a, b) => last(a) - last(b))
         .slice(0, MAX_PER_SITE_PER_TICK);
       for (const [i, search] of due.entries()) {
         if (i > 0) await sleep(SITE_GAP_MS + jitter());
@@ -90,9 +93,11 @@ async function pollOne(siteId, search) {
 
     const fresh = await store.markSeen(search.id, listings);
 
-    if (!search.seeded) {
-      // First run: everything already listed counts as seen, no alerts.
-      await store.updateSearch(search.id, { seeded: true });
+    const seeded = search.seededOn?.[siteId] ?? (search.site === siteId && search.seeded);
+    if (!seeded) {
+      // First run on this site: everything already listed counts as seen, no alerts.
+      const fresh = (await store.getSearches()).find((s) => s.id === search.id) ?? search;
+      await store.updateSearch(search.id, { seeded: true, seededOn: { ...fresh.seededOn, [siteId]: true } });
     } else if (fresh.length) {
       const foundAt = Date.now();
       const unread = await store.addToFeed(fresh.map((l) => ({
@@ -110,12 +115,11 @@ async function pollOne(siteId, search) {
     await store.recordHealth(siteId, false, error);
   }
 
-  await store.updateSearch(search.id, { lastCheckedAt: Date.now(), lastError: error });
-}
-
-function groupBy(items, key) {
-  return items.reduce((acc, item) => {
-    (acc[key(item)] ||= []).push(item);
-    return acc;
-  }, {});
+  const latest = (await store.getSearches()).find((s) => s.id === search.id) ?? search;
+  const checkedAt = Date.now();
+  await store.updateSearch(search.id, {
+    lastCheckedAt: checkedAt,
+    checkedOn: { ...latest.checkedOn, [siteId]: checkedAt },
+    lastError: error,
+  });
 }
