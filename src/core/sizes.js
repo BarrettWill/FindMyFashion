@@ -40,6 +40,9 @@ function sizeParts(size) {
     .filter(Boolean)
     .flatMap((p) => {
       const forms = [canonicalSize(p)];
+      // "L (Boy)", "10 (Women's)": the size without the note too.
+      const plain = p.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+      if (plain && plain !== p) forms.push(canonicalSize(plain));
       const bare = p.replace(/^(?:(?:us|uk|eu|it|fr)\s*|[wl](?=\d))/i, '');
       if (bare !== p) forms.push(canonicalSize(bare));
       return forms;
