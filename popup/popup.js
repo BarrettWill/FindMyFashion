@@ -300,7 +300,8 @@ function filtersText(s) {
   const parts = [];
   parts.push(s.maxPrice != null ? `Up to ${currency}${s.maxPrice}` : 'Any price');
   if (s.condition !== 'any') parts.push(s.condition);
-  parts.push(s.domain === 'any' ? 'anywhere' : s.domain);
+  // Searches saved before the Region option was removed may name a country site.
+  if (s.domain && s.domain !== 'any') parts.push(s.domain);
   return parts.join(', ');
 }
 
@@ -371,15 +372,6 @@ function fillSiteOptions() {
   );
 }
 
-function fillDomainOptions(siteId, selected) {
-  // Regions are eBay's for now; "Anywhere" is the default for every site.
-  const domains = Object.keys((SITES[siteId] ?? SITES.ebay).domains);
-  $('domain-select').replaceChildren(
-    el('option', { value: 'any', selected: !selected || selected === 'any' }, 'Anywhere'),
-    ...domains.map((d) => el('option', { value: d, selected: d === selected }, d)),
-  );
-}
-
 function openForm(search = null) {
   const form = $('search-form');
   editingId = search?.id ?? null;
@@ -390,7 +382,6 @@ function openForm(search = null) {
   form.elements.maxPrice.value = search?.maxPrice ?? '';
   form.elements.condition.value = search?.condition ?? 'any';
   form.elements.site.value = search?.site ?? ALL_SITES;
-  fillDomainOptions(form.elements.site.value, search?.domain ?? 'any');
   $('save-search').textContent = search ? 'Save changes' : 'Save search';
   setKeywordsError(false);
   setAlsoError('');
@@ -444,7 +435,9 @@ async function saveForm(event) {
     exclude,
     maxPrice: Number.isFinite(price) && price > 0 ? price : null,
     condition: f.condition.value,
-    domain: f.domain.value,
+    // No region choice: your own country's eBay, including sellers abroad
+    // who ship to you. Older searches keep the country site they were set to.
+    domain: existing?.domain ?? 'any',
     paused: existing?.paused ?? false,
     seeded: existing?.seeded ?? false,
     createdAt: existing?.createdAt ?? Date.now(),
@@ -560,7 +553,6 @@ $('filter-menu').addEventListener('keydown', (e) => {
 $('search-form').addEventListener('submit', saveForm);
 $('search-form').elements.keywords.addEventListener('input', () => setKeywordsError(false));
 $('search-form').elements.alsoKeywords.addEventListener('input', () => setAlsoError(''));
-$('site-select').addEventListener('change', (e) => fillDomainOptions(e.target.value));
 document.querySelector('.tabs').addEventListener('keydown', (e) => {
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
   const next = $('tab-feed').getAttribute('aria-selected') === 'true' ? 'searches' : 'feed';

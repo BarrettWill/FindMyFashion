@@ -10,7 +10,7 @@
 // @property {string[]} [exclude]      skip listings whose title mentions any of these
 // @property {number|null} maxPrice
 // @property {"any"|"new"|"used"} condition
-// @property {string}  domain      region, e.g. "ebay.co.uk", or "any" for anywhere
+// @property {string}  domain      "any" (the user's own country site, items from anywhere that ship to them), or a country site such as "ebay.co.uk" on searches saved before the Region option was removed
 // @property {boolean} paused
 // @property {boolean} seeded      false until the first poll has marked existing results as seen
 // @property {Object<string,boolean>} [seededOn]  per site, for "all" searches
