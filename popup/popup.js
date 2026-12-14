@@ -203,7 +203,7 @@ function renderFeed() {
         el('p', { class: 'title' }, item.title),
         el('p', { class: 'foot' },
           el('span', { class: 'age' }, foundText(age)),
-          el('span', {}, `on ${siteName(item.site)}`),
+          el('span', {}, siteName(item.site)),
           feedFilter ? null : el('span', { class: 'from', title: `From your search: ${item.keywords}` }, item.keywords),
         ),
       )),
