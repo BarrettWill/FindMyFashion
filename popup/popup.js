@@ -161,7 +161,7 @@ async function renderAccess() {
 function renderFeed() {
   const list = $('feed');
   list.replaceChildren();
-  $('chips').hidden = true;
+  $('filter').hidden = true;
 
   if (!state.searches.length) {
     list.append(el('li', { class: 'empty' },
@@ -179,7 +179,7 @@ function renderFeed() {
     return;
   }
 
-  renderChips();
+  renderFilter();
   const now = Date.now();
   const items = feedFilter ? state.feed.filter((f) => f.searchId === feedFilter) : state.feed;
   for (const item of items) {
@@ -211,27 +211,44 @@ function renderFeed() {
   }
 }
 
-// One chip per search that has listings, so a few items can be browsed apart.
-function renderChips() {
-  const box = $('chips');
+// A dropdown of searches that have listings, so items can be browsed apart.
+function renderFilter() {
   const counts = new Map();
   for (const f of state.feed) counts.set(f.searchId, (counts.get(f.searchId) ?? 0) + 1);
   const withItems = state.searches.filter((s) => counts.has(s.id));
   if (feedFilter && !counts.has(feedFilter)) feedFilter = null;
-  box.hidden = withItems.length < 2;
-  if (box.hidden) { feedFilter = null; return; }
+  $('filter').hidden = withItems.length < 2;
+  if ($('filter').hidden) { feedFilter = null; closeFilter(); return; }
 
-  const chip = (id, label, n) => el('button', {
+  const current = withItems.find((s) => s.id === feedFilter);
+  $('filter-label').textContent = current ? current.keywords : 'All';
+  $('filter-count').textContent = String(current ? counts.get(current.id) : state.feed.length);
+  $('filter-btn').title = current ? current.keywords : 'All searches';
+
+  const option = (id, label, n) => el('button', {
     type: 'button',
-    'aria-pressed': String(feedFilter === id),
+    role: 'menuitemradio',
+    'aria-checked': String(feedFilter === id),
     title: label,
-    onclick: () => { feedFilter = id; renderFeed(); },
+    onclick: () => { feedFilter = id; closeFilter(true); renderFeed(); },
   }, el('span', { class: 'label' }, label), el('span', { class: 'n' }, String(n)));
 
-  box.replaceChildren(
-    chip(null, 'All', state.feed.length),
-    ...withItems.map((s) => chip(s.id, s.keywords, counts.get(s.id))),
+  $('filter-menu').replaceChildren(
+    option(null, 'All', state.feed.length),
+    ...withItems.map((s) => option(s.id, s.keywords, counts.get(s.id))),
   );
+}
+
+function openFilter() {
+  $('filter-menu').hidden = false;
+  $('filter-btn').setAttribute('aria-expanded', 'true');
+  ($('filter-menu').querySelector('[aria-checked="true"]') ?? $('filter-menu').firstChild)?.focus();
+}
+
+function closeFilter(refocus = false) {
+  $('filter-menu').hidden = true;
+  $('filter-btn').setAttribute('aria-expanded', 'false');
+  if (refocus) $('filter-btn').focus();
 }
 
 // Updates ages in place every second without rebuilding the list.
@@ -453,6 +470,16 @@ $('tab-searches').addEventListener('click', () => selectTab('searches'));
 $('add-search').addEventListener('click', () => openForm());
 $('cancel-search').addEventListener('click', closeForm);
 $('check-now').addEventListener('click', checkNow);
+$('filter-btn').addEventListener('click', () => ($('filter-menu').hidden ? openFilter() : closeFilter()));
+document.addEventListener('click', (e) => { if (!$('filter').contains(e.target)) closeFilter(); });
+$('filter-menu').addEventListener('keydown', (e) => {
+  const items = [...$('filter-menu').children];
+  const i = items.indexOf(document.activeElement);
+  if (e.key === 'Escape') { e.preventDefault(); closeFilter(true); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+  else if (e.key === 'Tab') closeFilter();
+});
 $('search-form').addEventListener('submit', saveForm);
 $('search-form').elements.keywords.addEventListener('input', () => setKeywordsError(false));
 $('search-form').elements.alsoKeywords.addEventListener('input', () => setAlsoError(''));

@@ -30,7 +30,12 @@
 
   <main>
     <section id="panel-feed" role="tabpanel" aria-labelledby="tab-feed">
-      <div class="chips" id="chips" role="group" aria-label="Show listings from" hidden></div>
+      <div class="filter" id="filter" hidden>
+        <button class="filter-btn" id="filter-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="filter-menu">
+          <span class="label" id="filter-label">All</span><span class="n" id="filter-count"></span>
+        </button>
+        <div class="filter-menu" id="filter-menu" role="menu" aria-label="Show listings from" hidden></div>
+      </div>
       <ol class="feed" id="feed"></ol>
     </section>
 
