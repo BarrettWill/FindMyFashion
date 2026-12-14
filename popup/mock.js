@@ -40,6 +40,9 @@ export const getMeta = async () => ({ lastTickAt: view === 'empty' ? null : now 
 export const getUnread = async () => 0;
 export const clearUnread = async () => {};
 export const onChanged = () => {};
+const settings = {};
+export const getSetting = async (key, fallback) => settings[key] ?? fallback;
+export const setSetting = async (key, value) => { settings[key] = value; };
 
 export async function upsertSearch(search) {
   const i = searches.findIndex((s) => s.id === search.id);

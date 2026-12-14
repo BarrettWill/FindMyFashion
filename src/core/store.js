@@ -1,5 +1,11 @@
-// All persistent state lives in chrome.storage.local. Shared by the service
-// worker and the popup. Nothing leaves the device.
+// State lives in two places, shared by the background and the popup:
+// - chrome.storage.sync: what each search looks for (keywords, price, paused
+//   and so on). The browser copies it to every computer signed in to the same
+//   Firefox or Google account. One key per search ("search:<id>") keeps each
+//   well under sync's 8 KB per-item limit.
+// - chrome.storage.local: everything about checking on this computer (seeded,
+//   last check, errors, seen ids, the feed). Each computer checks on its own.
+// Nothing is sent anywhere else.
 
 export const MAX_SEARCHES = 25;
 const FEED_LIMIT = 100;
@@ -14,45 +20,125 @@ async function get(key, fallback) {
 }
 const set = (key, value) => local().set({ [key]: value });
 
+// Sync storage, falling back to local if the browser refuses it (for
+// example Firefox with sync turned off in an unusual way).
+let syncOk = null;
+async function synced() {
+  if (syncOk === null) {
+    try { await chrome.storage.sync.get('probe'); syncOk = true; } catch { syncOk = false; }
+  }
+  return syncOk ? chrome.storage.sync : local();
+}
+
 // Searches
 
-export const getSearches = () => get('searches', []);
+const DEF_PREFIX = 'search:';
+const STATE_PREFIX = 'searchState:';
+const STATE_KEYS = ['seeded', 'seededOn', 'checkedOn', 'lastCheckedAt', 'lastError'];
+const CRITERIA_KEYS = ['keywords', 'alsoKeywords', 'exclude', 'maxPrice', 'condition', 'domain', 'site'];
+
+const criteriaOf = (def) => JSON.stringify(CRITERIA_KEYS.map((k) => def[k] ?? null));
+
+function splitSearch(search) {
+  const def = {};
+  const state = {};
+  for (const [k, v] of Object.entries(search)) (STATE_KEYS.includes(k) ? state : def)[k] = v;
+  return { def, state };
+}
+
+// One-time move of searches saved before sync existed.
+let migrated = null;
+function migrate() {
+  migrated ??= (async () => {
+    const old = await get('searches', null);
+    if (!old) return;
+    const area = await synced();
+    const defs = {};
+    const states = {};
+    for (const s of old) {
+      const { def, state } = splitSearch(s);
+      defs[DEF_PREFIX + s.id] = def;
+      states[STATE_PREFIX + s.id] = { ...state, criteria: criteriaOf(def) };
+    }
+    await area.set(defs);
+    await local().set(states);
+    await local().remove('searches');
+  })();
+  return migrated;
+}
+
+async function getDefs() {
+  await migrate();
+  const all = await (await synced()).get(null);
+  return Object.entries(all)
+    .filter(([k]) => k.startsWith(DEF_PREFIX))
+    .map(([, v]) => v)
+    .sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0) || String(a.id).localeCompare(String(b.id)));
+}
+
+// This computer's checking state for a search. If the search's criteria
+// changed (here or on another computer), the old state no longer applies and
+// the search starts again from scratch, so old matches don't alert.
+async function getState(def) {
+  const state = await get(STATE_PREFIX + def.id, null);
+  return state && state.criteria === criteriaOf(def) ? state : {};
+}
+
+export async function getSearches() {
+  const defs = await getDefs();
+  const states = await local().get(defs.map((d) => STATE_PREFIX + d.id));
+  return defs.map((def) => {
+    const state = states[STATE_PREFIX + def.id];
+    if (!state || state.criteria !== criteriaOf(def)) return { ...def, seeded: false, seededOn: {}, checkedOn: {} };
+    const { criteria: _c, ...rest } = state;
+    return { ...def, ...rest };
+  });
+}
 
 export async function upsertSearch(search) {
-  const searches = await getSearches();
-  const i = searches.findIndex((s) => s.id === search.id);
-  if (i === -1) {
-    if (searches.filter((s) => !s.paused).length >= MAX_SEARCHES && !search.paused) {
-      throw new Error('cap');
-    }
-    searches.push(search);
-  } else {
-    // Changing what a search looks for re-seeds it, so old matches don't alert.
-    const prev = searches[i];
-    const changed = ['keywords', 'alsoKeywords', 'exclude', 'maxPrice', 'condition', 'domain', 'site']
-      .some((k) => JSON.stringify(prev[k] ?? null) !== JSON.stringify(search[k] ?? null));
-    searches[i] = changed ? { ...search, seeded: false, seededOn: {}, checkedOn: {} } : search;
-    if (changed) await local().remove(`seen:${search.id}`);
+  const defs = await getDefs();
+  const prev = defs.find((d) => d.id === search.id);
+  if (!prev && !search.paused && defs.filter((d) => !d.paused).length >= MAX_SEARCHES) {
+    throw new Error('cap');
   }
-  await set('searches', searches);
-  return searches;
+  const { def } = splitSearch(search);
+  await (await synced()).set({ [DEF_PREFIX + def.id]: def });
+  if (prev && criteriaOf(prev) !== criteriaOf(def)) await local().remove(`seen:${def.id}`);
+  return getSearches();
 }
 
 export async function updateSearch(id, patch) {
-  const searches = await getSearches();
-  const i = searches.findIndex((s) => s.id === id);
-  if (i === -1) return;
-  searches[i] = { ...searches[i], ...patch };
-  await set('searches', searches);
+  const area = await synced();
+  const key = DEF_PREFIX + id;
+  const def = (await area.get(key))[key];
+  if (!def) return;
+  const { def: defPatch, state: statePatch } = splitSearch(patch);
+  const next = { ...def, ...defPatch };
+  if (Object.keys(defPatch).length) await area.set({ [key]: next });
+  if (Object.keys(statePatch).length) {
+    const state = await getState(next);
+    await set(STATE_PREFIX + id, { ...state, ...statePatch, criteria: criteriaOf(next) });
+  }
 }
 
 export async function deleteSearch(id) {
-  const searches = (await getSearches()).filter((s) => s.id !== id);
-  await set('searches', searches);
-  await local().remove(`seen:${id}`);
+  await (await synced()).remove(DEF_PREFIX + id);
+  await forgetSearch(id);
+}
+
+// Drops this computer's data for a search: its state, seen ids and feed rows.
+export async function forgetSearch(id) {
+  await local().remove([STATE_PREFIX + id, `seen:${id}`]);
   const feed = (await getFeed()).filter((f) => f.searchId !== id);
   await set('feed', feed);
 }
+
+// Settings that follow the user between computers, such as the theme.
+export async function getSetting(key, fallback) {
+  const out = await (await synced()).get(`setting:${key}`);
+  return out[`setting:${key}`] ?? fallback;
+}
+export const setSetting = async (key, value) => (await synced()).set({ [`setting:${key}`]: value });
 
 // Seen listing ids, per search. Returns only listings not seen before.
 
@@ -115,6 +201,18 @@ export async function setMeta(patch) {
 
 export function onChanged(callback) {
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local') callback(changes);
+    if (area === 'local' || area === 'sync') callback(changes, area);
+  });
+}
+
+// Calls back with the ids of searches added, changed or deleted on another
+// computer (or here), as the browser syncs them.
+export function onSearchesSynced(callback) {
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'sync') return;
+    const changed = Object.entries(changes)
+      .filter(([k]) => k.startsWith(DEF_PREFIX))
+      .map(([k, c]) => ({ id: k.slice(DEF_PREFIX.length), deleted: c.newValue === undefined }));
+    if (changed.length) callback(changed);
   });
 }

@@ -5,8 +5,10 @@ import { APP_NAME } from '../src/brand.js';
 document.title = APP_NAME;
 document.getElementById('app-name').textContent = APP_NAME;
 
-// Theme: white unless the user switched to black; remembered in localStorage.
+// Theme: white unless the user switched to black. Applied at once from
+// localStorage (no flash), then from synced settings once those load.
 const THEME_KEY = 'fmf-theme';
+let api = null; // set once storage loads, below
 function applyTheme(dark) {
   if (dark) document.documentElement.dataset.theme = 'dark';
   else delete document.documentElement.dataset.theme;
@@ -21,14 +23,25 @@ document.getElementById('theme-toggle').addEventListener('click', () => {
   applyTheme(dark);
   localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light');
   dotsBg.refresh();
+  api?.setSetting('theme', dark ? 'dark' : 'light');
 });
 
 // Inside the extension the popup reads real storage. Opened as a plain web
 // page (for design work) it falls back to sample data.
 const isExtension = Boolean(globalThis.chrome?.storage?.local);
-const api = isExtension
+api = isExtension
   ? await import('../src/core/store.js')
   : await import('./mock.js');
+
+// A theme chosen on another computer wins over this one's last choice.
+api.getSetting('theme', null).then((theme) => {
+  if (!theme) return;
+  localStorage.setItem(THEME_KEY, theme);
+  if ((theme === 'dark') !== (document.documentElement.dataset.theme === 'dark')) {
+    applyTheme(theme === 'dark');
+    dotsBg.refresh();
+  }
+});
 
 if (!isExtension) {
   // Label the framed preview with the popup's real rendered size.

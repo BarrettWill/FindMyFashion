@@ -23,7 +23,7 @@ The first check marks everything already listed as seen. Alerts start with listi
 - `src/background.js`: a 30-second heartbeat (`chrome.alarms`) that runs the scheduler.
 - `src/core/scheduler.js`: picks due searches (each at most once a minute), spaces requests to a site 4 s apart, dedupes, alerts.
 - `src/core/parser-bridge.js` + `offscreen/`: Chrome's service worker has no `DOMParser`, so HTML is parsed in an offscreen document. Firefox runs a background page and parses in place.
-- `src/core/store.js`: searches, seen IDs, feed and site health in `chrome.storage.local`. Nothing leaves the device.
+- `src/core/store.js`: search settings and the theme in `chrome.storage.sync`, so they follow the user to other computers signed in to the same Firefox or Google account. Seen IDs, the feed, checking state and site health stay in `chrome.storage.local`, so each computer checks on its own. Nothing goes anywhere but the browser's own sync.
 - `src/core/notifier.js`: desktop notifications and the badge count.
 - `src/sites/`: one adapter per marketplace.
 - `popup/`: the UI. Opened as a normal web page, it uses sample data from `mock.js` (`?state=empty`, `?state=new`, `?state=blocked`).

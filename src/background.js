@@ -1,6 +1,6 @@
 import { pollDue } from './core/scheduler.js';
 import { notify, openFromNotification, setBadge } from './core/notifier.js';
-import { getFeed, getUnread } from './core/store.js';
+import { forgetSearch, getFeed, getUnread, onSearchesSynced } from './core/store.js';
 
 // chrome.alarms can fire every 30 s at most (Chrome 120+). Each search sets
 // its own pace inside the scheduler, so this is just the heartbeat.
@@ -23,6 +23,14 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 });
 
 chrome.notifications.onClicked.addListener(openFromNotification);
+
+// Searches added, edited or deleted on another computer arrive through the
+// browser's sync. Tidy up after deleted ones, and check new or edited ones
+// straight away (they start by quietly noting what's already listed).
+onSearchesSynced(async (changes) => {
+  for (const c of changes) if (c.deleted) await forgetSearch(c.id);
+  await pollDue();
+});
 
 // Firefox closes the popup while it asks for site access, so start checking
 // from here as soon as access is granted.
