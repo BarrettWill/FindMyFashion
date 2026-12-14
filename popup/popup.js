@@ -538,14 +538,13 @@ $('settings').addEventListener('keydown', (e) => {
 $('notify-toggle').checked = await api.getNotificationsOn();
 $('notify-toggle').addEventListener('change', (e) => api.setNotificationsOn(e.target.checked));
 
-// Dev builds only: send a sample desktop notification on demand.
-const isDevBuild = !isExtension || /\(dev\)\s*$/.test(chrome.runtime.getManifest().name);
-$('test-notification').hidden = !isDevBuild;
+// Settings: send a sample desktop notification, to check Windows shows them.
 $('test-notification').addEventListener('click', async () => {
   const note = $('test-note');
-  if (!isExtension) { note.textContent = 'Works in the extension only.'; return; }
   note.textContent = 'Sending';
-  const res = await chrome.runtime.sendMessage({ target: 'background', type: 'testNotification' }).catch((err) => ({ ok: false, error: String(err) }));
+  const res = isExtension
+    ? await chrome.runtime.sendMessage({ target: 'background', type: 'testNotification' }).catch((err) => ({ ok: false, error: String(err) }))
+    : await previewNotification();
   note.textContent = res?.ok ? 'Sent. Check the corner of your screen.' : `Didn't send: ${res?.error ?? 'no reply'}`;
 });
 $('filter-btn').addEventListener('click', () => ($('filter-menu').hidden ? openFilter() : closeFilter()));
@@ -580,3 +579,20 @@ await renderAccess();
 await api.clearUnread();
 await send('clearBadge');
 setInterval(tickAges, 1000);
+
+// Design preview only: there's no extension background here, so show the
+// same notification through the page's own notification API.
+async function previewNotification() {
+  if (!('Notification' in globalThis)) return { ok: false, error: 'this browser has no notifications' };
+  if (Notification.permission !== 'granted' && (await Notification.requestPermission()) !== 'granted') {
+    return { ok: false, error: 'notifications are blocked for this page' };
+  }
+  const [latest] = await api.getFeed();
+  const l = latest ?? { title: 'Carhartt Detroit Jacket J97 Brown Duck Blanket Lined Size L', priceText: '$74.00', keywords: 'carhartt detroit jacket' };
+  const n = new Notification(`${l.priceText} on eBay`, {
+    body: `${l.title}\nYour search: ${l.keywords ?? 'carhartt detroit jacket'} (test)`,
+    icon: '../icons/icon128.png',
+  });
+  if (l.url) n.onclick = () => window.open(l.url, '_blank');
+  return { ok: true };
+}
