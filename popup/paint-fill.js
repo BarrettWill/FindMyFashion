@@ -5,6 +5,7 @@
 
 const PAINT = '#8DC63F';   // the splat lime
 const FPS = 24;
+const CYCLE_SECONDS = 12; // one rise and drain
 
 export function startPaintFill(el) {
   const dpr = Math.min(3, Math.max(2, devicePixelRatio || 1));
@@ -27,8 +28,8 @@ export function startPaintFill(el) {
     ctx.fillRect(0, 0, w, h);
     ctx.globalAlpha = 1;
 
-    // 0 empty, 1 full: up and back down every 7 seconds or so.
-    const full = 0.5 - 0.5 * Math.cos(t * 0.9);
+    // 0 empty, 1 full: up and back down once per cycle.
+    const full = 0.5 - 0.5 * Math.cos((t / CYCLE_SECONDS) * 2 * Math.PI);
     const level = h * (1 - full);
     ctx.fillStyle = PAINT;
     ctx.beginPath();
@@ -41,7 +42,7 @@ export function startPaintFill(el) {
   }
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    draw(Math.PI / 1.8); // about half full
+    draw(CYCLE_SECONDS / 4); // half full
     return;
   }
   let last = 0;
