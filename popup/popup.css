@@ -159,6 +159,19 @@ input:not([type="checkbox"]):not([type="radio"]), textarea { cursor: text !impor
   letter-spacing: 0.02em;
   text-align: center;
 }
+.contact > span {
+  display: inline-block;
+  font: 900 18px/1 var(--text);
+  letter-spacing: 0.01em;
+}
+/* Lime paint rises and drains inside the letters (popup/paint-fill.js
+   paints it as the background). */
+.contact > span.paint-fill {
+  background-size: 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 
 /* Header */
 
