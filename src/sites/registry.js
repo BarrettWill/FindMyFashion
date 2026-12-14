@@ -41,8 +41,9 @@
 
 import { ebay } from './ebay.js';
 import { vinted } from './vinted.js';
+import { poshmark } from './poshmark.js';
 
-export const SITES = { [ebay.id]: ebay, [vinted.id]: vinted };
+export const SITES = { [ebay.id]: ebay, [vinted.id]: vinted, [poshmark.id]: poshmark };
 
 // Shown in the popup's site picker as disabled until their adapters exist.
 export const COMING_SOON = [

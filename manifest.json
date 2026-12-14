@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Find My Fashion",
   "version": "0.1.0",
-  "description": "Save a search and get a desktop alert as soon as a new eBay or Vinted listing matches it. Checks every minute.",
+  "description": "Save a search and get a desktop alert as soon as a new eBay, Vinted or Poshmark listing matches it. Checks every minute.",
   "minimum_chrome_version": "120",
   "permissions": ["storage", "alarms", "notifications", "offscreen"],
   "host_permissions": [
@@ -19,7 +19,9 @@
     "https://www.vinted.fr/*",
     "https://www.vinted.de/*",
     "https://www.vinted.it/*",
-    "https://www.vinted.es/*"
+    "https://www.vinted.es/*",
+    "https://poshmark.com/*",
+    "https://poshmark.ca/*"
   ],
   "background": {
     "service_worker": "src/background.js",
