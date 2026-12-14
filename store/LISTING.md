@@ -12,13 +12,13 @@ Find My Fashion
 
 Chrome takes this from the manifest's description (132 characters at most). Use the same text for Firefox's summary.
 
-> Save a search and get a desktop alert as soon as a new eBay or Vinted listing matches it. Checks every minute.
+> Save a search and get a desktop alert as soon as a new eBay, Vinted or Poshmark listing matches it. Checks every minute.
 
 ## Description
 
-> Looking for something second-hand? Find My Fashion watches eBay and Vinted for you, so you hear about the good listings before everyone else.
+> Looking for something second-hand? Find My Fashion watches eBay, Vinted and Poshmark for you, so you hear about the good listings before everyone else.
 >
-> Save a search, like "carhartt detroit jacket" under $90, and Find My Fashion checks eBay and Vinted every minute. When something new matches, a desktop alert pops up in the corner of your screen. Click it to go straight to the listing.
+> Save a search, like "carhartt detroit jacket" under $90, and Find My Fashion checks eBay, Vinted and Poshmark every minute. When something new matches, a desktop alert pops up in the corner of your screen. Click it to go straight to the listing.
 >
 > WHAT YOU CAN DO
 > • Save up to 25 searches, each with a max price, a condition (new or used), sizes, other names for the item, and words to leave out
@@ -30,13 +30,13 @@ Chrome takes this from the manifest's description (132 characters at most). Use 
 >
 > GOOD TO KNOW
 > • It only alerts you to listings posted after you save a search, never the ones already there.
-> • It searches eBay worldwide, including sellers abroad who ship to you, and Vinted for your country.
+> • It searches eBay worldwide, including sellers abroad who ship to you, and Vinted and Poshmark for your country.
 > • Desktop notifications need to be on for your browser in your computer's settings. Use "Send a test notification" in the settings menu to check.
 > • No account and no sign-up. Find My Fashion doesn't collect or share any data: everything stays in your browser.
 >
 > Mercari and Depop are coming next.
 >
-> Find My Fashion isn't made by or affiliated with eBay or Vinted.
+> Find My Fashion isn't made by or affiliated with eBay, Vinted or Poshmark.
 
 ## Store icon
 
@@ -57,24 +57,24 @@ wfbarrett.nyc@gmail.com (support email for both stores)
 
 ### Single purpose
 
-> Find My Fashion checks eBay and Vinted for new listings that match the user's saved searches and alerts them with desktop notifications.
+> Find My Fashion checks eBay, Vinted and Poshmark for new listings that match the user's saved searches and alerts them with desktop notifications.
 
 ### Permission justifications
 
 **alarms**
-> Runs a check every 30 seconds so each saved search is looked up on eBay and Vinted about once a minute, even when the popup is closed.
+> Runs a check every 30 seconds so each saved search is looked up on eBay, Vinted and Poshmark about once a minute, even when the popup is closed.
 
 **notifications**
-> Shows a desktop notification when a new eBay or Vinted listing matches one of the user's saved searches. Clicking it opens the listing.
+> Shows a desktop notification when a new eBay, Vinted or Poshmark listing matches one of the user's saved searches. Clicking it opens the listing.
 
 **offscreen**
-> Chrome's background service worker can't read HTML. The extension opens an offscreen document only to parse the eBay or Vinted search results page it fetched, so it can find the listings in it.
+> Chrome's background service worker can't read HTML. The extension opens an offscreen document only to parse the eBay, Vinted or Poshmark search results page it fetched, so it can find the listings in it.
 
 **storage**
 > Saves the user's searches and settings (synced to their own browser account), and stores the listings already seen so the user isn't alerted twice.
 
-**Host permissions (ebay.com, ebay.co.uk, ebay.de, ebay.fr, ebay.it, ebay.es, ebay.ca, ebay.com.au, vinted.com, vinted.co.uk, vinted.fr, vinted.de, vinted.it, vinted.es)**
-> Needed to load eBay's and Vinted's search results pages for the user's saved searches and read the new listings from them. Vinted pages are fetched without the user's cookies, and only each listing's title, price, photo, link and condition are read. The extension doesn't read or change any page the user visits, and contacts no other site.
+**Host permissions (ebay.com, ebay.co.uk, ebay.de, ebay.fr, ebay.it, ebay.es, ebay.ca, ebay.com.au, vinted.com, vinted.co.uk, vinted.fr, vinted.de, vinted.it, vinted.es, poshmark.com, poshmark.ca)**
+> Needed to load eBay's, Vinted's and Poshmark's search results pages for the user's saved searches and read the new listings from them. Vinted and Poshmark pages are fetched without the user's cookies, and only each listing's title, price, size, photo, link and condition are read. The extension doesn't read or change any page the user visits, and contacts no other site.
 
 ### Remote code
 
@@ -102,7 +102,7 @@ Tick all three certifications:
 
 ### Notes to reviewer
 
-> No build step and no minified code: the uploaded files are the source. The extension fetches eBay's and Vinted's public search results pages (the host permissions) for the user's saved searches, parses them, and shows a notification for new matches. It contacts no other server.
+> No build step and no minified code: the uploaded files are the source. The extension fetches eBay's, Vinted's and Poshmark's public search results pages (the host permissions) for the user's saved searches, parses them, and shows a notification for new matches. It contacts no other server.
 
 ---
 

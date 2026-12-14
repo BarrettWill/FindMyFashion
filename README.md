@@ -1,13 +1,13 @@
 # Find My Fashion
 
-A browser extension for Firefox and Chrome that watches eBay and Vinted for you and pops up a desktop alert when a new listing matches something you're looking for. Save a search like "carhartt detroit jacket" under $90, and it checks every minute so you see new listings before everyone else.
+A browser extension for Firefox and Chrome that watches eBay, Vinted and Poshmark for you and pops up a desktop alert when a new listing matches something you're looking for. Save a search like "carhartt detroit jacket" under $90, and it checks every minute so you see new listings before everyone else.
 
 Mercari and Depop are planned next.
 
 ## What it does
 
-- **Saved searches**: up to 25 at once. Each has keywords, other names for the item, words to leave out, sizes, a max price and a condition (any, new or used). Sizes are matched on Vinted's size for each listing, and on the title for eBay. Pause one without deleting it.
-- **Checks every minute**: searches all of eBay, including sellers abroad who ship to you, and Vinted for your country. Vinted is checked without your Vinted sign-in, so checks are never tied to your account there.
+- **Saved searches**: up to 25 at once. Each has keywords, other names for the item, words to leave out, sizes, a max price and a condition (any, new or used). Sizes are matched on the size Vinted and Poshmark give each listing, and on the title for eBay. Pause one without deleting it.
+- **Checks every minute**: searches all of eBay, including sellers abroad who ship to you, and Vinted and Poshmark for your country. Vinted and Poshmark are checked without your sign-in there, so checks are never tied to your accounts.
 - **Desktop alerts**: a pop-up in the corner of your screen for each new match, and a count of new listings on the toolbar icon. Alerts only cover listings posted after you saved the search, never the ones already there.
 - **New feed**: every match in one list, newest first, with photo, price and how long ago it was listed. Titles are trimmed of seller filler like "RARE!!" and "FAST SHIPPING".
 - **Settings**: a menu in the top left with a black background option, desktop alerts on or off, and a test alert button.
@@ -26,7 +26,7 @@ It isn't in the browser add-on stores yet, so you load it from this folder.
 **Firefox**
 1. Open `about:debugging#/runtime/this-firefox`.
 2. Choose **Load Temporary Add-on** and pick `manifest.json` in the folder.
-3. Pin Find My Fashion and open it. If it asks for access, choose **Allow access to eBay and Vinted**.
+3. Pin Find My Fashion and open it. If it asks for access, choose **Allow access to eBay, Vinted and Poshmark**.
 
 Firefox removes a temporary add-on when it restarts, so you'll need to load it again.
 
