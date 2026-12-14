@@ -1,4 +1,6 @@
 // Sample data so the popup can be designed in a normal browser tab.
+// The photos in mock-photos/ are simple drawings standing in for eBay images;
+// two listings keep image: null to show the no-photo bullet.
 // Same exports as src/core/store.js. Add ?state=empty, ?state=new or
 // ?state=blocked to the URL to see the other screens.
 
@@ -14,9 +16,9 @@ let searches = view === 'empty' ? [] : [
 ];
 
 let feed = view === 'empty' || view === 'new' ? [] : [
-  { id: '1', searchId: 's1', site: 'ebay', title: 'Carhartt Detroit Jacket J97 Brown Duck Blanket Lined Size L', priceText: '$74.00', condition: 'Pre-owned', url: 'https://www.ebay.com/', image: null, keywords: 'carhartt detroit jacket', foundAt: now - 40_000 },
-  { id: '2', searchId: 's2', site: 'ebay', title: 'Le Creuset Signature Round Dutch Oven 24cm Volcanic Orange', priceText: '$95.00', condition: 'Pre-owned', url: 'https://www.ebay.com/', image: null, keywords: 'le creuset dutch oven 24', foundAt: now - 6 * 60_000 },
-  { id: '3', searchId: 's1', site: 'ebay', title: 'Vintage Carhartt Detroit Jacket Made in USA Faded Black Medium', priceText: '$88.00', condition: 'Pre-owned', url: 'https://www.ebay.com/', image: null, keywords: 'carhartt detroit jacket', foundAt: now - 52 * 60_000 },
+  { id: '1', searchId: 's1', site: 'ebay', title: 'Carhartt Detroit Jacket J97 Brown Duck Blanket Lined Size L', priceText: '$74.00', condition: 'Pre-owned', url: 'https://www.ebay.com/', image: 'mock-photos/jacket-brown.svg', keywords: 'carhartt detroit jacket', foundAt: now - 40_000 },
+  { id: '2', searchId: 's2', site: 'ebay', title: 'Le Creuset Signature Round Dutch Oven 24cm Volcanic Orange', priceText: '$95.00', condition: 'Pre-owned', url: 'https://www.ebay.com/', image: 'mock-photos/pot-orange.svg', keywords: 'le creuset dutch oven 24', foundAt: now - 6 * 60_000 },
+  { id: '3', searchId: 's1', site: 'ebay', title: 'Vintage Carhartt Detroit Jacket Made in USA Faded Black Medium', priceText: '$88.00', condition: 'Pre-owned', url: 'https://www.ebay.com/', image: 'mock-photos/jacket-black.svg', keywords: 'carhartt detroit jacket', foundAt: now - 52 * 60_000 },
   { id: '4', searchId: 's2', site: 'ebay', title: 'Le Creuset 24 cm cast iron casserole, cherry red, light use', priceText: '$110.00', condition: 'Pre-owned', url: 'https://www.ebay.com/', image: null, keywords: 'le creuset dutch oven 24', foundAt: now - 3 * 3600_000 },
   { id: '5', searchId: 's1', site: 'ebay', title: 'Carhartt J97 Detroit Jacket Moss Green XL', priceText: '$69.99', condition: 'Pre-owned', url: 'https://www.ebay.com/', image: null, keywords: 'carhartt detroit jacket', foundAt: now - 26 * 3600_000 },
 ];
