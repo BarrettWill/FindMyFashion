@@ -30,7 +30,7 @@ let feed = view === 'empty' || view === 'new' ? [] : [
 ];
 
 const health = view === 'blocked'
-  ? { ebay: { status: 'failing', failures: 3, lastOkAt: now - 6 * 60_000, message: 'eBay is showing a bot check. Open eBay in a tab, complete the check, then choose Check now.' } }
+  ? { ebay: { status: 'failing', failures: 3, lastOkAt: now - 6 * 60_000, message: 'eBay is showing a bot check. Open eBay in a tab, complete the check, then choose Refresh.' } }
   : { ebay: { status: 'ok', failures: 0, lastOkAt: now } };
 
 export const getSearches = async () => structuredClone(searches);

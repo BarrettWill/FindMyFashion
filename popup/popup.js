@@ -118,7 +118,7 @@ function renderHealth() {
       el('strong', {}, `${siteName(siteId)} stopped responding`),
       el('p', {}, h.message),
       h.lastOkAt ? el('p', {}, `Last good check ${ageText(Date.now() - h.lastOkAt)} ago.`) : null,
-      el('button', { class: 'btn-link', type: 'button', onclick: checkNow }, 'Check now'),
+      el('button', { class: 'btn-link', type: 'button', onclick: checkNow }, 'Refresh'),
     ));
   }
 }
@@ -425,11 +425,11 @@ function selectTab(name) {
 async function checkNow() {
   const btn = $('check-now');
   btn.disabled = true;
-  btn.textContent = 'Checking';
+  btn.textContent = 'Refreshing';
   await send('checkNow');
   await reload();
   btn.disabled = false;
-  btn.textContent = 'Check now';
+  btn.textContent = 'Refresh';
 }
 
 // Data

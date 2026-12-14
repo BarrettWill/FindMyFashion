@@ -39,10 +39,10 @@ function buildSearchUrl(search, keywords = search.keywords) {
 
 function detectBlock(html) {
   if (/Pardon Our Interruption|splashui\/challenge|captcha/i.test(html)) {
-    return 'eBay is showing a bot check. Open eBay in a tab, complete the check, then choose Check now.';
+    return 'eBay is showing a bot check. Open eBay in a tab, complete the check, then choose Refresh.';
   }
   if (/signin\.ebay\.[a-z.]+\/ws\/eBayISAPI\.dll\?SignIn/i.test(html) && !/\/itm\//.test(html)) {
-    return 'eBay asked for a sign-in. Sign in to eBay in a tab, then choose Check now.';
+    return 'eBay asked for a sign-in. Sign in to eBay in a tab, then choose Refresh.';
   }
   return null;
 }
