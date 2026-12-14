@@ -14,6 +14,14 @@
   /* Row backgrounds stay see-through so the dot grid shows behind them. */
   --row-bg: rgba(255, 255, 255, 0.38);
   --row-bg-hover: rgba(255, 255, 255, 0.7);
+  --menu-bg: rgba(255, 255, 255, 0.5);
+  --pill-bg: rgba(255, 255, 255, 0.8);
+  --form-bg: rgba(255, 255, 255, 0.6);
+  --on-ink: #FFFFFF;      /* text on --ink fills */
+  --knob: #FFFFFF;
+  --error: #B0174A;
+  --dot-idle: #DDE0E6;
+  --hot-text: #C81E57;    /* "Just now" */
 
   --num: "Bahnschrift Condensed", "Bahnschrift", "DIN Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
   --text: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -27,6 +35,33 @@
   --popup-w: 360px;
   --popup-h: 520px;
 }
+
+/* Black theme, switched on by the toggle at the right of the tabs
+   (popup.js sets data-theme="dark" on <html> and remembers the choice). */
+html[data-theme="dark"] {
+  --bg: #000000;
+  --surface: #14161B;
+  --ink: #F2F3F6;
+  --muted: #9AA1AE;
+  --rule: #2A2E37;
+  --splat-pale: #5C1733;
+  --warn-ink: #FFC27A;
+  --warn-bg: #2E1D05;
+  --focus: #7C9BFF;
+  --row-bg: rgba(255, 255, 255, 0.035);
+  --row-bg-hover: rgba(255, 255, 255, 0.09);
+  --menu-bg: rgba(20, 22, 27, 0.6);
+  --pill-bg: rgba(255, 255, 255, 0.06);
+  --form-bg: rgba(255, 255, 255, 0.05);
+  --on-ink: #000000;
+  --knob: #000000;
+  --error: #FF6B9A;
+  --dot-idle: #23262E;
+  --hot-text: #FF5C97;
+  color-scheme: dark;
+}
+html[data-theme="dark"] .switch span { background: #3A3F4A; }
+html[data-theme="dark"] .switch input:checked + span { background: var(--ink); }
 
 * { box-sizing: border-box; }
 
@@ -51,7 +86,7 @@ button, input, select { font: inherit; color: inherit; }
 /* Interactive dot grid sits behind everything; rows are slightly see-through
    so the glow shows faintly under the list as well as in the open areas. */
 .dots { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-.top, .tabs, #access, #health, main { position: relative; z-index: 1; }
+.top, .tabs-row, #access, #health, main { position: relative; z-index: 1; }
 
 /* Opened as a normal page (design preview): frame the popup at its real
    size and label it, so the page around it isn't mistaken for the popup. */
@@ -62,10 +97,10 @@ html.preview body {
 }
 html.preview body::before {
   content: attr(data-size);
+  color: #161A23;
   position: absolute;
   top: -28px;
   left: 0;
-  color: var(--ink);
   font: 600 var(--step--1)/1 var(--text);
 }
 
@@ -80,7 +115,7 @@ html.preview body::before {
 }
 html, body, * { cursor: var(--cursor); }
 a, button, select, label, summary,
-[role="tab"], .switch input, .filter button,
+[role="tab"], .switch input, .filter button, .theme-toggle,
 a *, button * { cursor: var(--cursor-click) !important; }
 button:disabled, button:disabled * { cursor: var(--cursor) !important; }
 input:not([type="checkbox"]):not([type="radio"]), textarea { cursor: text !important; }
@@ -165,12 +200,39 @@ input:not([type="checkbox"]):not([type="radio"]), textarea { cursor: text !impor
 
 /* Tabs */
 
-.tabs {
+.tabs-row {
   display: flex;
-  gap: 18px;
-  padding: 2px 20px 8px;
+  align-items: center;
+  padding: 2px 16px 8px 20px;
   border-bottom: 1px solid var(--rule);
 }
+.tabs { display: flex; gap: 18px; }
+
+/* Theme toggle: a small switch whose knob is the colour of the background
+   it switches to, sitting at the far right of the tab row. */
+.theme-toggle {
+  position: relative;
+  margin-left: auto;
+  width: 34px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--surface);
+}
+.theme-toggle span {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #000;
+  box-shadow: inset 0 0 0 1.5px #000;
+  transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1), background 0.18s;
+}
+.theme-toggle[aria-checked="true"] span { transform: translateX(14px); background: #fff; }
+.theme-toggle:hover { border-color: var(--muted); }
 .tabs [role="tab"] {
   position: relative;
   isolation: isolate;
@@ -230,7 +292,7 @@ main { flex: 1; overflow-y: auto; }
   border: 1px solid var(--ink);
   border-radius: 999px;
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
   font-size: var(--step--1);
   font-weight: 600;
   white-space: nowrap;
@@ -265,7 +327,7 @@ main { flex: 1; overflow-y: auto; }
   padding: 7px;
   /* See-through like the rows; a light blur keeps listings underneath from
      competing with the pills. */
-  background: rgba(255, 255, 255, 0.5);
+  background: var(--menu-bg);
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
   border: 1px solid var(--rule);
@@ -281,7 +343,7 @@ main { flex: 1; overflow-y: auto; }
   padding: 4px 9px;
   border: 1px solid var(--rule);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.8);
+  background: var(--pill-bg);
   color: var(--ink);
   font-size: var(--step--1);
   font-weight: 600;
@@ -290,8 +352,8 @@ main { flex: 1; overflow-y: auto; }
 .filter-menu button:hover { border-color: var(--muted); }
 .filter-menu button:focus-visible { outline-offset: 1px; }
 .filter-menu .n { color: var(--muted); }
-.filter-menu [aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
-.filter-menu [aria-checked="true"] .n { color: #fff; opacity: 0.65; }
+.filter-menu [aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.filter-menu [aria-checked="true"] .n { color: var(--on-ink); opacity: 0.65; }
 
 .feed { list-style: none; margin: 0; padding: 0; }
 .feed li:first-child .item { border-top: 1px solid var(--rule); }
@@ -348,7 +410,7 @@ main { flex: 1; overflow-y: auto; }
 }
 .foot .from { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 /* A small pink dot marks anything found in the last couple of minutes. */
-.item[data-fresh="hot"] .age { color: var(--splat); font-weight: 600; }
+.item[data-fresh="hot"] .age { color: var(--hot-text); font-weight: 600; }
 .item[data-fresh="hot"] .age::before {
   content: "";
   display: inline-block;
@@ -392,7 +454,7 @@ main { flex: 1; overflow-y: auto; }
 }
 .switch span::after {
   content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
-  border-radius: 50%; background: #fff; transition: transform .15s;
+  border-radius: 50%; background: var(--knob); transition: transform .15s;
 }
 .switch input:checked + span { background: var(--ink); }
 .switch input:checked + span::after { transform: translateX(14px); }
@@ -400,7 +462,7 @@ main { flex: 1; overflow-y: auto; }
 
 /* Form */
 
-.search-form { padding: 12px 16px 16px; background: rgba(255, 255, 255, 0.6); border-bottom: 1px solid var(--rule); }
+.search-form { padding: 12px 16px 16px; background: var(--form-bg); border-bottom: 1px solid var(--rule); }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .field { display: grid; gap: 4px; margin-top: 10px; }
 .field span { font-size: var(--step--1); color: var(--muted); font-weight: 600; }
@@ -412,7 +474,7 @@ main { flex: 1; overflow-y: auto; }
   background: var(--surface);
 }
 .field input[aria-invalid="true"] { border-color: var(--fresh); }
-.field-error { margin: 4px 0 0; color: #B0174A; font-size: var(--step--1); }
+.field-error { margin: 4px 0 0; color: var(--error); font-size: var(--step--1); }
 .field small { color: var(--muted); font-size: 11.5px; line-height: 1.35; }
 .field .optional { font-weight: 400; }
 .search-extra { margin: 0; color: var(--muted); font-size: var(--step--1); grid-column: 1; }

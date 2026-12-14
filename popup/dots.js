@@ -6,8 +6,14 @@
 const STEP = 20;            // grid spacing, px
 const DOT = 2.6;            // idle dot radius, px
 const GROW = 0.75;          // extra size at full glow
-const IDLE = [221, 224, 230];  // --rule #DDE0E6
-const HOT = [226, 51, 107];    // --fresh #E2336B
+// Colours come from the theme: --dot-idle at rest, --fresh at full glow.
+const cssColor = (name, fallback) => {
+  const hex = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const m = hex.match(/^#([0-9a-f]{6})$/i);
+  return m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)) : fallback;
+};
+let IDLE = cssColor('--dot-idle', [221, 224, 230]);
+let HOT = cssColor('--fresh', [226, 51, 107]);
 const FADE_MS = 280;
 
 export function startDots(canvas) {
@@ -122,4 +128,13 @@ export function startDots(canvas) {
   area.addEventListener('pointerleave', onLeave);
   window.addEventListener('blur', onLeave);
   reduced.addEventListener('change', () => { target = 0; strength = 0; draw(); });
+
+  // Call after the theme changes so the dots pick up its colours.
+  return {
+    refresh() {
+      IDLE = cssColor('--dot-idle', IDLE);
+      HOT = cssColor('--fresh', HOT);
+      draw();
+    },
+  };
 }

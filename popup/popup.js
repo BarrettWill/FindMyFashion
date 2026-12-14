@@ -5,7 +5,23 @@ import { APP_NAME } from '../src/brand.js';
 document.title = APP_NAME;
 document.getElementById('app-name').textContent = APP_NAME;
 
-startDots(document.getElementById('dots'));
+// Theme: white unless the user switched to black; remembered in localStorage.
+const THEME_KEY = 'fmf-theme';
+function applyTheme(dark) {
+  if (dark) document.documentElement.dataset.theme = 'dark';
+  else delete document.documentElement.dataset.theme;
+  document.getElementById('theme-toggle').setAttribute('aria-checked', String(dark));
+}
+applyTheme(localStorage.getItem(THEME_KEY) === 'dark');
+
+const dotsBg = startDots(document.getElementById('dots'));
+
+document.getElementById('theme-toggle').addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme !== 'dark';
+  applyTheme(dark);
+  localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light');
+  dotsBg.refresh();
+});
 
 // Inside the extension the popup reads real storage. Opened as a plain web
 // page (for design work) it falls back to sample data.
