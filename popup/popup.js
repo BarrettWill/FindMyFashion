@@ -493,6 +493,17 @@ $('tab-searches').addEventListener('click', () => selectTab('searches'));
 $('add-search').addEventListener('click', () => openForm());
 $('cancel-search').addEventListener('click', closeForm);
 $('check-now').addEventListener('click', checkNow);
+
+// Dev builds only: send a sample desktop notification on demand.
+const isDevBuild = !isExtension || /\(dev\)\s*$/.test(chrome.runtime.getManifest().name);
+$('test-notification').hidden = !isDevBuild;
+$('test-notification').addEventListener('click', async () => {
+  const note = $('test-note');
+  if (!isExtension) { note.textContent = 'Works in the extension only.'; return; }
+  note.textContent = 'Sending';
+  const res = await chrome.runtime.sendMessage({ target: 'background', type: 'testNotification' }).catch((err) => ({ ok: false, error: String(err) }));
+  note.textContent = res?.ok ? 'Sent. Check the corner of your screen.' : `Didn't send: ${res?.error ?? 'no reply'}`;
+});
 $('filter-btn').addEventListener('click', () => ($('filter-menu').hidden ? openFilter() : closeFilter()));
 document.addEventListener('click', (e) => { if (!$('filter').contains(e.target)) closeFilter(); });
 $('filter-menu').addEventListener('keydown', (e) => {

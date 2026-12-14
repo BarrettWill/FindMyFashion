@@ -1,6 +1,6 @@
 import { pollDue } from './core/scheduler.js';
-import { openFromNotification, setBadge } from './core/notifier.js';
-import { getUnread } from './core/store.js';
+import { notify, openFromNotification, setBadge } from './core/notifier.js';
+import { getFeed, getUnread } from './core/store.js';
 
 // chrome.alarms can fire every 30 s at most (Chrome 120+). Each search sets
 // its own pace inside the scheduler, so this is just the heartbeat.
@@ -39,8 +39,28 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     pollDue().then(() => sendResponse({ ok: true }));
     return true;
   }
+  if (msg.type === 'testNotification') {
+    sendTestNotification()
+      .then(() => sendResponse({ ok: true }))
+      .catch((err) => sendResponse({ ok: false, error: String(err?.message || err) }));
+    return true;
+  }
   if (msg.type === 'clearBadge') {
     setBadge(0).then(() => sendResponse({ ok: true }));
     return true;
   }
 });
+
+// Dev tool: shows a real notification using the newest listing in the feed,
+// or a made-up one if the feed is empty. Clicking it opens the listing.
+async function sendTestNotification() {
+  const [latest] = await getFeed();
+  const listing = latest ?? {
+    id: 'test',
+    title: 'Carhartt Detroit Jacket J97 Brown Duck Blanket Lined Size L',
+    priceText: '$74.00',
+    url: 'https://www.ebay.com/sch/i.html?_nkw=carhartt+detroit+jacket&_sop=10',
+  };
+  const search = { id: 'test', keywords: `${latest?.keywords ?? 'carhartt detroit jacket'} (test)` };
+  await notify(search, 'eBay', [listing], listing.url);
+}

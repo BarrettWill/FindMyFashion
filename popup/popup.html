@@ -13,7 +13,12 @@
     <div class="brand">
       <h1 id="app-name">Find My Fashion</h1>
       <p class="status" id="status" aria-live="polite">Loading</p>
-      <button class="btn btn-quiet btn-small" id="check-now" type="button">Refresh</button>
+      <div class="brand-actions">
+        <button class="btn btn-quiet btn-small" id="check-now" type="button">Refresh</button>
+        <!-- Dev builds only: popup.js unhides it when the extension name ends in "(dev)". -->
+        <button class="btn-link dev-only" id="test-notification" type="button" hidden>Test notification</button>
+        <span class="dev-note" id="test-note" role="status"></span>
+      </div>
     </div>
   </header>
 
