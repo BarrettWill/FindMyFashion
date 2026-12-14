@@ -112,6 +112,9 @@ function freshness(ms) {
   return 'cold';
 }
 
+// "eBay and Vinted": every site checked, for the popup's wording.
+const siteList = Object.values(SITES).map((s) => s.name).join(' and ');
+
 const siteName = (id) => (id === ALL_SITES ? 'All sites' : SITES[id]?.name ?? id);
 const activeSearches = () => state.searches.filter((s) => !s.paused);
 
@@ -168,8 +171,8 @@ async function renderAccess() {
   box.replaceChildren();
   if (await hasSiteAccess()) return;
   box.append(el('div', { class: 'health', role: 'alert' },
-    el('strong', {}, `${APP_NAME} needs access to eBay`),
-    el('p', {}, `Without it, ${APP_NAME} can't check eBay for new listings. Your browser will ask you to confirm.`),
+    el('strong', {}, `${APP_NAME} needs access to ${siteList}`),
+    el('p', {}, `Without it, ${APP_NAME} can't check ${siteList} for new listings. Your browser will ask you to confirm.`),
     el('button', {
       class: 'btn-link',
       type: 'button',
@@ -182,7 +185,7 @@ async function renderAccess() {
           await send('checkNow');
         });
       },
-    }, 'Allow access to eBay'),
+    }, `Allow access to ${siteList}`),
   ));
 }
 
@@ -196,7 +199,7 @@ function renderFeed() {
   if (!state.searches.length) {
     list.append(el('li', { class: 'empty' },
       el('strong', {}, 'Add a search to start watching'),
-      `${APP_NAME} checks eBay every minute and alerts you on your desktop when something new matches.`,
+      `${APP_NAME} checks ${siteList} every minute and alerts you on your desktop when something new matches.`,
       el('div', {}, el('button', { class: 'btn btn-primary', type: 'button', onclick: () => { selectTab('searches'); openForm(); } }, 'Add a search')),
     ));
     return;

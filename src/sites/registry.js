@@ -38,12 +38,12 @@
 // @property {boolean} [sendCookies]  false to fetch without the user's cookies for the site (default true)
 
 import { ebay } from './ebay.js';
+import { vinted } from './vinted.js';
 
-export const SITES = { [ebay.id]: ebay };
+export const SITES = { [ebay.id]: ebay, [vinted.id]: vinted };
 
 // Shown in the popup's site picker as disabled until their adapters exist.
 export const COMING_SOON = [
-  { id: 'vinted', name: 'Vinted' },
   { id: 'mercari', name: 'Mercari' },
   { id: 'depop', name: 'Depop' },
 ];
