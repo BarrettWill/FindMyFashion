@@ -25,7 +25,9 @@ export async function pollDue({ force = false } = {}) {
     const bySite = groupBy(active, (s) => s.site);
 
     await Promise.all(Object.entries(bySite).map(async ([siteId, searches]) => {
-      const interval = Math.max(MIN_INTERVAL_MS, searches.length * SITE_GAP_MS);
+      // Each other name is its own request, so it counts toward the spacing.
+      const requests = searches.reduce((n, s) => n + phrasings(s).length, 0);
+      const interval = Math.max(MIN_INTERVAL_MS, requests * SITE_GAP_MS);
       const due = searches
         .filter((s) => force || !s.lastCheckedAt || now - s.lastCheckedAt >= interval)
         .sort((a, b) => (a.lastCheckedAt || 0) - (b.lastCheckedAt || 0))
@@ -42,23 +44,49 @@ export async function pollDue({ force = false } = {}) {
   }
 }
 
+// The main keywords plus any other names, each searched separately.
+const phrasings = (search) => [search.keywords, ...(search.alsoKeywords ?? [])];
+
+// Drops listings whose title mentions an excluded word or phrase.
+function excluded(listing, search) {
+  if (!search.exclude?.length) return false;
+  const title = ` ${listing.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ')} `;
+  return search.exclude.some((w) => title.includes(` ${w.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `));
+}
+
+async function fetchListings(site, siteId, search, keywords) {
+  const url = site.buildSearchUrl(search, keywords);
+  const res = await fetch(url, { credentials: 'include', headers: { Accept: 'text/html' } });
+  if (!res.ok) throw new Error(`${site.name} returned an error (${res.status}).`);
+  const html = await res.text();
+
+  const blocked = site.detectBlock(html);
+  if (blocked) throw new Error(blocked);
+
+  const parsed = await parseListings(siteId, html, search);
+  if (!parsed.length && !site.isEmptyResult(html)) {
+    throw new Error(`Couldn't read ${site.name}'s results page. Its layout may have changed.`);
+  }
+  return parsed;
+}
+
 async function pollOne(siteId, search) {
   const site = getSite(siteId);
   const url = site.buildSearchUrl(search);
   let error = '';
 
   try {
-    const res = await fetch(url, { credentials: 'include', headers: { Accept: 'text/html' } });
-    if (!res.ok) throw new Error(`${site.name} returned an error (${res.status}).`);
-    const html = await res.text();
-
-    const blocked = site.detectBlock(html);
-    if (blocked) throw new Error(blocked);
-
-    const listings = (await parseListings(siteId, html, search)).filter((l) => site.matches(l, search));
-    if (!listings.length && !site.isEmptyResult(html)) {
-      throw new Error(`Couldn't read ${site.name}'s results page. Its layout may have changed.`);
+    // One request per name, spaced like any other requests to the site.
+    // The same listing found under two names is kept once.
+    const byId = new Map();
+    for (const [i, keywords] of phrasings(search).entries()) {
+      if (i > 0) await sleep(SITE_GAP_MS + jitter());
+      for (const l of await fetchListings(site, siteId, search, keywords)) {
+        if (!byId.has(l.id)) byId.set(l.id, l);
+      }
     }
+    const listings = [...byId.values()]
+      .filter((l) => site.matches(l, search) && !excluded(l, search));
 
     const fresh = await store.markSeen(search.id, listings);
 

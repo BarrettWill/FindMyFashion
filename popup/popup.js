@@ -34,6 +34,8 @@ const CURRENCY = { USD: '$', GBP: '£', EUR: '€', CAD: 'CA$', AUD: 'AU$' };
 
 let state = { searches: [], feed: [], health: {}, meta: {} };
 let editingId = null;
+let feedFilter = null; // a search id, or null for all
+const MAX_ALSO = 3;
 
 // Helpers
 
@@ -61,6 +63,18 @@ function ageParts(ms) {
   return [Math.floor(s / 86400), 'd'];
 }
 const ageText = (ms) => ageParts(ms).join('');
+
+// Friendly age for listings: "Just now", "5 min ago", "2 hr ago", "3 days ago".
+function foundText(ms) {
+  const [n, unit] = ageParts(ms);
+  if (unit === 's') return 'Just now';
+  if (unit === 'm') return `${n} min ago`;
+  if (unit === 'h') return `${n} hr ago`;
+  return `${n} day${n === 1 ? '' : 's'} ago`;
+}
+
+// "a, b,, c " -> ["a", "b", "c"]
+const splitList = (text) => text.split(',').map((t) => t.trim().replace(/\s+/g, ' ')).filter(Boolean);
 
 function freshness(ms) {
   if (ms < 120_000) return 'hot';
@@ -147,6 +161,7 @@ async function renderAccess() {
 function renderFeed() {
   const list = $('feed');
   list.replaceChildren();
+  $('chips').hidden = true;
 
   if (!state.searches.length) {
     list.append(el('li', { class: 'empty' },
@@ -164,10 +179,11 @@ function renderFeed() {
     return;
   }
 
+  renderChips();
   const now = Date.now();
-  for (const item of state.feed) {
+  const items = feedFilter ? state.feed.filter((f) => f.searchId === feedFilter) : state.feed;
+  for (const item of items) {
     const age = now - item.foundAt;
-    const [num, unit] = ageParts(age);
     list.append(el('li', {},
       el('a', {
         class: 'item',
@@ -176,21 +192,46 @@ function renderFeed() {
         'data-found': String(item.foundAt),
         onclick: (e) => { e.preventDefault(); openUrl(item.url); },
       },
-      el('div', { class: 'age', 'aria-label': `Found ${num}${unit} ago` }, String(num), el('small', {}, unit)),
       item.image
         ? el('img', { class: 'thumb', src: item.image, alt: '', loading: 'lazy' })
-        : el('div', { class: 'thumb', 'aria-hidden': 'true' }, siteName(item.site).slice(0, 1)),
+        : el('div', { class: 'thumb placeholder', 'aria-hidden': 'true' }),
       el('div', {},
-        el('p', { class: 'title' }, item.title),
-        el('div', { class: 'meta' },
+        el('p', { class: 'price-line' },
           el('span', { class: 'price' }, item.priceText || 'No price'),
-          el('span', { class: 'site' }, siteName(item.site)),
-          item.condition ? el('span', {}, item.condition) : null,
+          item.condition ? el('span', { class: 'cond' }, item.condition) : null,
         ),
-        el('span', { class: 'from', title: `From your search: ${item.keywords}` }, item.keywords),
+        el('p', { class: 'title' }, item.title),
+        el('p', { class: 'foot' },
+          el('span', { class: 'age' }, foundText(age)),
+          el('span', {}, `on ${siteName(item.site)}`),
+          feedFilter ? null : el('span', { class: 'from', title: `From your search: ${item.keywords}` }, item.keywords),
+        ),
       )),
     ));
   }
+}
+
+// One chip per search that has listings, so a few items can be browsed apart.
+function renderChips() {
+  const box = $('chips');
+  const counts = new Map();
+  for (const f of state.feed) counts.set(f.searchId, (counts.get(f.searchId) ?? 0) + 1);
+  const withItems = state.searches.filter((s) => counts.has(s.id));
+  if (feedFilter && !counts.has(feedFilter)) feedFilter = null;
+  box.hidden = withItems.length < 2;
+  if (box.hidden) { feedFilter = null; return; }
+
+  const chip = (id, label, n) => el('button', {
+    type: 'button',
+    'aria-pressed': String(feedFilter === id),
+    title: label,
+    onclick: () => { feedFilter = id; renderFeed(); },
+  }, label, el('span', { class: 'n' }, String(n)));
+
+  box.replaceChildren(
+    chip(null, 'All', state.feed.length),
+    ...withItems.map((s) => chip(s.id, s.keywords, counts.get(s.id))),
+  );
 }
 
 // Updates ages in place every second without rebuilding the list.
@@ -198,11 +239,7 @@ function tickAges() {
   const now = Date.now();
   for (const a of document.querySelectorAll('.item[data-found]')) {
     const age = now - Number(a.dataset.found);
-    const [num, unit] = ageParts(age);
-    const box = a.querySelector('.age');
-    box.firstChild.nodeValue = String(num);
-    box.lastChild.textContent = unit;
-    box.setAttribute('aria-label', `Found ${num}${unit} ago`);
+    a.querySelector('.age').textContent = foundText(age);
     a.dataset.fresh = freshness(age);
   }
   renderStatus();
@@ -250,6 +287,8 @@ function renderSearches() {
     list.append(el('li', { class: 'search', 'data-paused': String(Boolean(s.paused)) },
       el('p', { class: 'search-name' }, s.keywords),
       el('p', { class: 'search-filters' }, `${siteName(s.site)}. ${filtersText(s)}.${s.paused ? ' Paused.' : ''}`),
+      s.alsoKeywords?.length ? el('p', { class: 'search-extra' }, el('b', {}, 'Also: '), s.alsoKeywords.join(', ')) : null,
+      s.exclude?.length ? el('p', { class: 'search-extra' }, el('b', {}, 'Leaving out: '), s.exclude.join(', ')) : null,
       el('div', { class: 'search-actions' },
         el('label', { class: 'switch', title: s.paused ? 'Resume' : 'Pause' },
           el('input', {
@@ -293,12 +332,15 @@ function openForm(search = null) {
   editingId = search?.id ?? null;
   form.reset();
   form.elements.keywords.value = search?.keywords ?? '';
+  form.elements.alsoKeywords.value = (search?.alsoKeywords ?? []).join(', ');
+  form.elements.exclude.value = (search?.exclude ?? []).join(', ');
   form.elements.maxPrice.value = search?.maxPrice ?? '';
   form.elements.condition.value = search?.condition ?? 'any';
   form.elements.site.value = search?.site ?? 'ebay';
   fillDomainOptions(form.elements.site.value, search?.domain ?? 'ebay.com');
   $('save-search').textContent = search ? 'Save changes' : 'Save search';
   setKeywordsError(false);
+  setAlsoError('');
   form.hidden = false;
   $('searches-head').hidden = true;
   form.elements.keywords.focus();
@@ -310,7 +352,14 @@ function closeForm() {
   editingId = null;
 }
 
-function setKeywordsError(on, text = 'Enter keywords to search for.') {
+function setAlsoError(text) {
+  const input = $('search-form').elements.alsoKeywords;
+  input.setAttribute('aria-invalid', String(Boolean(text)));
+  $('also-error').hidden = !text;
+  $('also-error').textContent = text;
+}
+
+function setKeywordsError(on, text = "Enter what you're looking for.") {
   const input = $('search-form').elements.keywords;
   input.setAttribute('aria-invalid', String(on));
   $('keywords-error').hidden = !on;
@@ -322,6 +371,14 @@ async function saveForm(event) {
   const f = event.target.elements;
   const keywords = f.keywords.value.trim().replace(/\s+/g, ' ');
   if (!keywords) { setKeywordsError(true); f.keywords.focus(); return; }
+  const lower = keywords.toLowerCase();
+  const alsoKeywords = [...new Set(splitList(f.alsoKeywords.value))].filter((k) => k.toLowerCase() !== lower);
+  if (alsoKeywords.length > MAX_ALSO) {
+    setAlsoError(`Add up to ${MAX_ALSO} other names. Each one is an extra search.`);
+    f.alsoKeywords.focus();
+    return;
+  }
+  const exclude = [...new Set(splitList(f.exclude.value).map((w) => w.toLowerCase()))];
 
   const existing = state.searches.find((s) => s.id === editingId);
   const price = f.maxPrice.value === '' ? null : Number(f.maxPrice.value);
@@ -330,6 +387,8 @@ async function saveForm(event) {
     id: existing?.id ?? crypto.randomUUID(),
     site: f.site.value,
     keywords,
+    alsoKeywords,
+    exclude,
     maxPrice: Number.isFinite(price) && price > 0 ? price : null,
     condition: f.condition.value,
     domain: f.domain.value,
@@ -396,6 +455,7 @@ $('cancel-search').addEventListener('click', closeForm);
 $('check-now').addEventListener('click', checkNow);
 $('search-form').addEventListener('submit', saveForm);
 $('search-form').elements.keywords.addEventListener('input', () => setKeywordsError(false));
+$('search-form').elements.alsoKeywords.addEventListener('input', () => setAlsoError(''));
 $('site-select').addEventListener('change', (e) => fillDomainOptions(e.target.value));
 document.querySelector('.tabs').addEventListener('keydown', (e) => {
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;

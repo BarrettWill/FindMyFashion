@@ -6,6 +6,8 @@
 // @property {string}  id
 // @property {string}  site        adapter id, e.g. "ebay"
 // @property {string}  keywords
+// @property {string[]} [alsoKeywords] other names for the item; each is searched too
+// @property {string[]} [exclude]      skip listings whose title mentions any of these
 // @property {number|null} maxPrice
 // @property {"any"|"new"|"used"} condition
 // @property {string}  domain      site-specific region, e.g. "ebay.co.uk"

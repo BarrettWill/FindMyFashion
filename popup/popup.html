@@ -30,6 +30,7 @@
 
   <main>
     <section id="panel-feed" role="tabpanel" aria-labelledby="tab-feed">
+      <div class="chips" id="chips" role="group" aria-label="Show listings from" hidden></div>
       <ol class="feed" id="feed"></ol>
     </section>
 
@@ -37,10 +38,21 @@
       <form class="search-form" id="search-form" novalidate hidden>
         <input type="hidden" name="id">
         <label class="field">
-          <span>Keywords</span>
-          <input name="keywords" autocomplete="off" placeholder="nike dunk low panda 10">
+          <span>What are you looking for?</span>
+          <input name="keywords" autocomplete="off" placeholder="carhartt detroit jacket">
         </label>
-        <p class="field-error" id="keywords-error" hidden>Enter keywords to search for.</p>
+        <p class="field-error" id="keywords-error" hidden>Enter what you're looking for.</p>
+        <label class="field">
+          <span>Other names for it <span class="optional">(optional)</span></span>
+          <input name="alsoKeywords" autocomplete="off" placeholder="carhartt j97, carhartt blanket lined jacket">
+          <small>Sellers word things differently. Separate up to 3 names with commas; each is searched too.</small>
+        </label>
+        <p class="field-error" id="also-error" hidden></p>
+        <label class="field">
+          <span>Leave out listings that mention <span class="optional">(optional)</span></span>
+          <input name="exclude" autocomplete="off" placeholder="kids, replica, patch">
+          <small>Separate with commas.</small>
+        </label>
         <div class="row">
           <label class="field">
             <span>Max price</span>

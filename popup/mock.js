@@ -8,17 +8,17 @@ const view = new URLSearchParams(location.search).get('state');
 const now = Date.now();
 
 let searches = view === 'empty' ? [] : [
-  { id: 's1', site: 'ebay', keywords: 'nike dunk low panda 10', maxPrice: 60, condition: 'used', domain: 'ebay.com', paused: false, seeded: true, lastCheckedAt: now - 12_000 },
-  { id: 's2', site: 'ebay', keywords: 'carhartt detroit jacket', maxPrice: 80, condition: 'any', domain: 'ebay.co.uk', paused: false, seeded: true, lastCheckedAt: now - 40_000 },
-  { id: 's3', site: 'ebay', keywords: 'pokemon base set charizard', maxPrice: null, condition: 'any', domain: 'ebay.com', paused: true, seeded: true },
+  { id: 's1', site: 'ebay', keywords: 'carhartt detroit jacket', alsoKeywords: ['carhartt j97', 'carhartt blanket lined jacket'], exclude: ['kids', 'replica'], maxPrice: 90, condition: 'any', domain: 'ebay.com', paused: false, seeded: true, lastCheckedAt: now - 12_000 },
+  { id: 's2', site: 'ebay', keywords: 'le creuset dutch oven 24', alsoKeywords: ['le creuset casserole 24cm'], exclude: ['lid only'], maxPrice: 120, condition: 'used', domain: 'ebay.com', paused: false, seeded: true, lastCheckedAt: now - 40_000 },
+  { id: 's3', site: 'ebay', keywords: 'nintendo ds lite pink', alsoKeywords: [], exclude: [], maxPrice: null, condition: 'any', domain: 'ebay.com', paused: true, seeded: true },
 ];
 
 let feed = view === 'empty' || view === 'new' ? [] : [
-  { id: '1', site: 'ebay', title: 'Nike Dunk Low Retro White Black Panda Mens Size 10 DD1391-100', priceText: '$48.00', condition: 'Pre-owned', url: 'https://www.ebay.com/', image: null, keywords: 'nike dunk low panda 10', foundAt: now - 14_000 },
-  { id: '2', site: 'ebay', title: 'Carhartt Detroit Jacket Brown Duck Blanket Lined Size L J97', priceText: '£64.99', condition: 'Pre-owned', url: 'https://www.ebay.co.uk/', image: null, keywords: 'carhartt detroit jacket', foundAt: now - 95_000 },
-  { id: '3', site: 'ebay', title: 'Nike Dunk Low Panda size 10, worn twice, original box', priceText: '$55.00', condition: 'Pre-owned', url: 'https://www.ebay.com/', image: null, keywords: 'nike dunk low panda 10', foundAt: now - 7 * 60_000 },
-  { id: '4', site: 'ebay', title: 'Vintage Carhartt Detroit Jacket Made in USA Faded Black Medium', priceText: '£72.00', condition: 'Pre-owned', url: 'https://www.ebay.co.uk/', image: null, keywords: 'carhartt detroit jacket', foundAt: now - 52 * 60_000 },
-  { id: '5', site: 'ebay', title: 'Nike Dunk Low Black White 10 Panda', priceText: '$41.50', condition: 'Pre-owned', url: 'https://www.ebay.com/', image: null, keywords: 'nike dunk low panda 10', foundAt: now - 5 * 3600_000 },
+  { id: '1', searchId: 's1', site: 'ebay', title: 'Carhartt Detroit Jacket J97 Brown Duck Blanket Lined Size L', priceText: '$74.00', condition: 'Pre-owned', url: 'https://www.ebay.com/', image: null, keywords: 'carhartt detroit jacket', foundAt: now - 40_000 },
+  { id: '2', searchId: 's2', site: 'ebay', title: 'Le Creuset Signature Round Dutch Oven 24cm Volcanic Orange', priceText: '$95.00', condition: 'Pre-owned', url: 'https://www.ebay.com/', image: null, keywords: 'le creuset dutch oven 24', foundAt: now - 6 * 60_000 },
+  { id: '3', searchId: 's1', site: 'ebay', title: 'Vintage Carhartt Detroit Jacket Made in USA Faded Black Medium', priceText: '$88.00', condition: 'Pre-owned', url: 'https://www.ebay.com/', image: null, keywords: 'carhartt detroit jacket', foundAt: now - 52 * 60_000 },
+  { id: '4', searchId: 's2', site: 'ebay', title: 'Le Creuset 24 cm cast iron casserole, cherry red, light use', priceText: '$110.00', condition: 'Pre-owned', url: 'https://www.ebay.com/', image: null, keywords: 'le creuset dutch oven 24', foundAt: now - 3 * 3600_000 },
+  { id: '5', searchId: 's1', site: 'ebay', title: 'Carhartt J97 Detroit Jacket Moss Green XL', priceText: '$69.99', condition: 'Pre-owned', url: 'https://www.ebay.com/', image: null, keywords: 'carhartt detroit jacket', foundAt: now - 26 * 3600_000 },
 ];
 
 const health = view === 'blocked'

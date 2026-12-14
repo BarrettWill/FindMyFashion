@@ -29,8 +29,8 @@ export async function upsertSearch(search) {
   } else {
     // Changing what a search looks for re-seeds it, so old matches don't alert.
     const prev = searches[i];
-    const changed = ['keywords', 'maxPrice', 'condition', 'domain', 'site']
-      .some((k) => prev[k] !== search[k]);
+    const changed = ['keywords', 'alsoKeywords', 'exclude', 'maxPrice', 'condition', 'domain', 'site']
+      .some((k) => JSON.stringify(prev[k] ?? null) !== JSON.stringify(search[k] ?? null));
     searches[i] = changed ? { ...search, seeded: false } : search;
     if (changed) await local().remove(`seen:${search.id}`);
   }
