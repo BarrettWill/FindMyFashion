@@ -142,8 +142,13 @@ input:not([type="checkbox"]):not([type="radio"]), textarea { cursor: text !impor
   inset: -22px -34px;
   transform: rotate(2deg);
 }
-.btn-primary:hover::before { transform: rotate(1deg) scale(1.07); filter: brightness(1.1) saturate(1.1); }
-.btn-primary:active::before { transform: rotate(-1deg) scale(0.93); }
+/* The whole button moves on hover and press, so the label wobbles and
+   grows with its splat instead of sitting still on top of it. */
+.btn-primary { transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.btn-primary:hover { transform: rotate(4deg) scale(1.07); }
+.btn-primary:active { transform: rotate(2deg) scale(0.93); }
+.btn-primary:hover::before { filter: brightness(1.1) saturate(1.1); }
+.btn-primary:disabled { transform: none; }
 .btn-primary:focus-visible { outline-offset: 8px; }
 .btn-primary:disabled { color: var(--muted); cursor: not-allowed; }
 .btn-primary:disabled::before { background: var(--rule); transform: rotate(-3deg); filter: none; }
