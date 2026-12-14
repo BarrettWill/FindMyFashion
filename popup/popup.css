@@ -7,6 +7,7 @@
   --fresh: #E2336B;
   --splat: #C81E57;       /* deeper than --fresh so white text passes AA */
   --splat-pale: #F7C9D8;
+  --splat-bright: #FF2E8A; /* bullet splats on listings without a photo */
   --warn-ink: #8A4B00;
   --warn-bg: #FFF3E0;
   --focus: #2F5BEA;
@@ -259,12 +260,14 @@ main { flex: 1; overflow-y: auto; }
   object-fit: cover;
   background: var(--bg);
 }
-.thumb.placeholder { position: relative; }
-.thumb.placeholder::after {
-  content: "";
-  position: absolute;
-  inset: 18px;
-  background: var(--rule);
+/* No photo: a small bright-pink splat at the far left, like a bullet. */
+.item:has(.thumb.placeholder) { grid-template-columns: 18px minmax(0, 1fr); gap: 8px; padding-left: 10px; }
+.thumb.placeholder {
+  width: 18px;
+  height: 18px;
+  margin-top: 4px;
+  background: var(--splat-bright);
+  border-radius: 0;
   -webkit-mask: url(splats/icon.svg) center / contain no-repeat;
   mask: url(splats/icon.svg) center / contain no-repeat;
 }
