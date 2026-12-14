@@ -12,6 +12,9 @@ const now = Date.now();
 let searches = view === 'empty' ? [] : [
   { id: 's1', site: 'ebay', keywords: 'carhartt detroit jacket', alsoKeywords: ['carhartt j97', 'carhartt blanket lined jacket'], exclude: ['kids', 'replica'], maxPrice: 90, condition: 'any', domain: 'ebay.com', paused: false, seeded: true, lastCheckedAt: now - 12_000 },
   { id: 's2', site: 'ebay', keywords: 'le creuset dutch oven 24', alsoKeywords: ['le creuset casserole 24cm'], exclude: ['lid only'], maxPrice: 120, condition: 'used', domain: 'ebay.com', paused: false, seeded: true, lastCheckedAt: now - 40_000 },
+  { id: 's4', site: 'ebay', keywords: 'barbour bedale jacket', alsoKeywords: [], exclude: ['kids'], maxPrice: 150, condition: 'any', domain: 'ebay.com', paused: false, seeded: true, lastCheckedAt: now - 20_000 },
+  { id: 's5', site: 'ebay', keywords: 'kitchenaid artisan mixer', alsoKeywords: [], exclude: ['attachment'], maxPrice: 200, condition: 'used', domain: 'ebay.com', paused: false, seeded: true, lastCheckedAt: now - 25_000 },
+  { id: 's6', site: 'ebay', keywords: 'levis 501 32x32', alsoKeywords: [], exclude: [], maxPrice: 40, condition: 'any', domain: 'ebay.com', paused: false, seeded: true, lastCheckedAt: now - 30_000 },
   { id: 's3', site: 'ebay', keywords: 'nintendo ds lite pink', alsoKeywords: [], exclude: [], maxPrice: null, condition: 'any', domain: 'ebay.com', paused: true, seeded: true },
 ];
 
@@ -20,6 +23,9 @@ let feed = view === 'empty' || view === 'new' ? [] : [
   { id: '2', searchId: 's2', site: 'ebay', title: 'Le Creuset Signature Round Dutch Oven 24cm Volcanic Orange', priceText: '$95.00', condition: 'Pre-owned', url: 'https://www.ebay.com/', image: 'mock-photos/pot-orange.svg', keywords: 'le creuset dutch oven 24', foundAt: now - 6 * 60_000 },
   { id: '3', searchId: 's1', site: 'ebay', title: 'Vintage Carhartt Detroit Jacket Made in USA Faded Black Medium', priceText: '$88.00', condition: 'Pre-owned', url: 'https://www.ebay.com/', image: 'mock-photos/jacket-black.svg', keywords: 'carhartt detroit jacket', foundAt: now - 52 * 60_000 },
   { id: '4', searchId: 's2', site: 'ebay', title: 'Le Creuset 24 cm cast iron casserole, cherry red, light use', priceText: '$110.00', condition: 'Pre-owned', url: 'https://www.ebay.com/', image: null, keywords: 'le creuset dutch oven 24', foundAt: now - 3 * 3600_000 },
+  { id: '6', searchId: 's4', site: 'ebay', title: 'Barbour Bedale Waxed Jacket Olive Size 40 Re-proofed', priceText: '$129.00', condition: 'Pre-owned', url: 'https://www.ebay.com/', image: null, keywords: 'barbour bedale jacket', foundAt: now - 15 * 60_000 },
+  { id: '7', searchId: 's5', site: 'ebay', title: 'KitchenAid Artisan Stand Mixer 5qt Empire Red, works perfectly', priceText: '$165.00', condition: 'Pre-owned', url: 'https://www.ebay.com/', image: null, keywords: 'kitchenaid artisan mixer', foundAt: now - 2 * 3600_000 },
+  { id: '8', searchId: 's6', site: 'ebay', title: "Levi's 501 Original Fit Jeans 32x32 Medium Wash", priceText: '$28.00', condition: 'Pre-owned', url: 'https://www.ebay.com/', image: null, keywords: 'levis 501 32x32', foundAt: now - 4 * 3600_000 },
   { id: '5', searchId: 's1', site: 'ebay', title: 'Carhartt J97 Detroit Jacket Moss Green XL', priceText: '$69.99', condition: 'Pre-owned', url: 'https://www.ebay.com/', image: null, keywords: 'carhartt detroit jacket', foundAt: now - 26 * 3600_000 },
 ];
 
