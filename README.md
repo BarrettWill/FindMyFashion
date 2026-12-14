@@ -70,3 +70,7 @@ Nothing else changes: the scheduler, store, notifier and popup work with any sit
 ## Contact
 
 wfbarrett.nyc@gmail.com
+
+## Copyright
+
+Copyright © 2026 Will Barrett. All rights reserved. The code is public to read, but it may not be copied, changed or reused without permission.
