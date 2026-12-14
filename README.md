@@ -34,7 +34,7 @@ The product name lives in two places: `APP_NAME` in `src/brand.js` (everything t
 
 ## Splats
 
-The paint splats behind buttons and the selected tab, and the toolbar icon, come from `tools/make-splats.mjs`. Run `node tools/make-splats.mjs` to redraw them; change a `seed` to get a different shape. The SVGs land in `popup/splats/` and are used as CSS masks, so their colour is set in `popup.css`. The PNG icons in `icons/` were rendered from `popup/splats/icon.svg`.
+The paint splats behind buttons and the selected tab, and the toolbar icon, come from `tools/make-splats.mjs`. Run `node tools/make-splats.mjs` to redraw them; change a `seed` to get a different shape. The SVGs land in `popup/splats/` and are used as CSS masks, so their colour is set in `popup.css`. The PNG icons in `icons/` were rendered from `popup/splats/icon.svg`, in the light-theme splat lime (`#8DC63F`).
 
 ## Add a marketplace
 
