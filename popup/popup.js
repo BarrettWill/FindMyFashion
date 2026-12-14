@@ -342,6 +342,7 @@ function renderSearches() {
       el('p', { class: 'search-filters' }, `${s.site && s.site !== ALL_SITES ? `${siteName(s.site)}. ` : ''}${filtersText(s)}.${s.paused ? ' Paused.' : ''}`),
       s.alsoKeywords?.length ? el('p', { class: 'search-extra' }, el('b', {}, 'Also: '), s.alsoKeywords.join(', ')) : null,
       s.exclude?.length ? el('p', { class: 'search-extra' }, el('b', {}, 'Leaving out: '), s.exclude.join(', ')) : null,
+      s.sizes?.length ? el('p', { class: 'search-extra' }, el('b', {}, 'Sizes: '), s.sizes.join(', ')) : null,
       el('div', { class: 'search-actions' },
         el('label', { class: 'switch', title: s.paused ? 'Resume' : 'Pause' },
           el('input', {
@@ -374,6 +375,7 @@ function openForm(search = null) {
   form.elements.keywords.value = search?.keywords ?? '';
   form.elements.alsoKeywords.value = (search?.alsoKeywords ?? []).join(', ');
   form.elements.exclude.value = (search?.exclude ?? []).join(', ');
+  form.elements.sizes.value = (search?.sizes ?? []).join(', ');
   form.elements.maxPrice.value = search?.maxPrice ?? '';
   form.elements.condition.value = search?.condition ?? 'any';
   $('save-search').textContent = search ? 'Save changes' : 'Save search';
@@ -417,6 +419,8 @@ async function saveForm(event) {
     return;
   }
   const exclude = [...new Set(splitList(f.exclude.value).map((w) => w.toLowerCase()))];
+  // Kept as typed ("XL", "32x32"); case doesn't matter when matching.
+  const sizes = splitList(f.sizes.value).filter((v, i, all) => all.findIndex((x) => x.toLowerCase() === v.toLowerCase()) === i);
 
   const existing = state.searches.find((s) => s.id === editingId);
   const price = f.maxPrice.value === '' ? null : Number(f.maxPrice.value);
@@ -429,6 +433,7 @@ async function saveForm(event) {
     keywords,
     alsoKeywords,
     exclude,
+    sizes,
     maxPrice: Number.isFinite(price) && price > 0 ? price : null,
     condition: f.condition.value,
     // No region choice: your own country's eBay, including sellers abroad
