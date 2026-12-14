@@ -24,6 +24,8 @@ Chrome takes this from the manifest's description (132 characters at most). Use 
 > • Save up to 25 searches, each with a max price, a condition (new or used), sizes, other names for the item, and words to leave out
 > • Get a desktop alert for every new match, and see a count on the toolbar icon
 > • See every match in one New feed, newest first, with photo, price and how long ago it was listed
+> • See which listings have sold since they were found (eBay and Poshmark)
+> • Pin listings to keep them in a Pinned tab
 > • Pause a search without deleting it
 > • Switch to a black background
 > • Your searches follow you to other computers signed in to the same browser account

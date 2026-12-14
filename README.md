@@ -10,6 +10,8 @@ Mercari and Depop are planned next.
 - **Checks every minute**: searches all of eBay, including sellers abroad who ship to you, and Vinted and Poshmark for your country. Vinted and Poshmark are checked without your sign-in there, so checks are never tied to your accounts.
 - **Desktop alerts**: a pop-up in the corner of your screen for each new match, and a count of new listings on the toolbar icon. Alerts only cover listings posted after you saved the search, never the ones already there.
 - **New feed**: every match in one list, newest first, with photo, price and how long ago it was listed. Titles are trimmed of seller filler like "RARE!!" and "FAST SHIPPING".
+- **Sold**: eBay and Poshmark listings in the feed are rechecked every 15 minutes for their first 3 days, and marked **Sold** once they sell (or **Ended** if taken down without selling). Vinted listings aren't, because Vinted's listing pages block automated checks.
+- **Pins**: pin any listing to keep it in the Pinned tab until you unpin it, even after it leaves the feed. The feed's filter has a Pinned option too. Pinned eBay and Poshmark listings are checked for Sold for two weeks.
 - **Settings**: a menu in the top left with a black background option, desktop alerts on or off, and a test alert button.
 - **Syncs**: your searches and the black background setting follow you to other computers signed in to the same Firefox or Google account. No separate account needed, and nothing is sent anywhere except your browser's own sync.
 
