@@ -580,7 +580,7 @@ main, .filter-menu {
 
 .empty { padding: 32px 24px; color: var(--muted); }
 .empty strong { display: block; color: var(--ink); font-size: var(--step-1); margin-bottom: 4px; }
-.empty .btn { margin-top: 36px; } /* room for the splat's upper arms */
+.empty .btn { margin-top: 36px; margin-left: 12px; } /* room for the splat's upper arms; closer to the text's left edge */
 
 /* Searches */
 
