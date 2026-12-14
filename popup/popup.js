@@ -226,7 +226,7 @@ function renderChips() {
     'aria-pressed': String(feedFilter === id),
     title: label,
     onclick: () => { feedFilter = id; renderFeed(); },
-  }, label, el('span', { class: 'n' }, String(n)));
+  }, el('span', { class: 'label' }, label), el('span', { class: 'n' }, String(n)));
 
   box.replaceChildren(
     chip(null, 'All', state.feed.length),

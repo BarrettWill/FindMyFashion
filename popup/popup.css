@@ -211,31 +211,33 @@ main { flex: 1; overflow-y: auto; }
 /* Feed: built for someone hunting a specific item. The photo and price lead;
    how long ago it was found is a quiet line underneath. */
 
+/* Chips wrap onto as many lines as needed, so every search is visible. */
 .chips {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   padding: 10px 16px;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 .chips button {
   flex: none;
-  max-width: 170px;
-  padding: 4px 10px;
+  max-width: 150px;
+  padding: 3px 9px;
   border: 1px solid var(--rule);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.55);
   color: var(--muted);
   font-size: var(--step--1);
   font-weight: 600;
+  display: inline-flex;
+  align-items: baseline;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   cursor: pointer;
 }
+/* Only the name shortens; the count always shows. */
+.chips .label { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .chips button:hover { color: var(--ink); border-color: var(--muted); }
 .chips button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
-.chips .n { font-family: var(--num); margin-left: 4px; }
+.chips .n { flex: none; font-family: var(--num); margin-left: 4px; }
 
 .feed { list-style: none; margin: 0; padding: 0; }
 .feed li:first-child .item { border-top: 1px solid var(--rule); }
