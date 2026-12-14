@@ -38,6 +38,7 @@
   --dot-idle: #DDE0E6;
   --scroll-thumb: #F08AAE;
   --contact: #005CFF;     /* bright blue: reads on white (4.8:1) */
+  --contact-unfilled: #A6C6FF; /* the email before the paint reaches it: that blue at 35% on white */
   --hot-text: #C81E57;    /* "Just now" */
   --sold-bg: #C8102E;      /* the Sold stamp */
   --sold-ink: #FFFFFF;
@@ -81,7 +82,8 @@ html[data-theme="dark"] {
   --error: #FF6B9A;
   --dot-idle: #23262E;
   --scroll-thumb: #B8285C;
-  --contact: #FFE81A;     /* bright yellow on black */
+  --contact: #005CFF;     /* the same blue as the light theme */
+  --contact-unfilled: #A6C6FF; /* the same pale blue, so the email looks alike on both */
   --hot-text: #FF5C97;
   --sold-bg: #FF4D5E;
   --sold-ink: #1A0004;
@@ -173,7 +175,7 @@ input:not([type="checkbox"]):not([type="radio"]), textarea { cursor: text !impor
 .contact > span.paint-fill {
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 100' preserveAspectRatio='none'%3E%3Cpath fill='%238DC63F' d='M0 5 Q10 0 20 5 T40 5 V100 H0Z'/%3E%3C/svg%3E"),
-    linear-gradient(color-mix(in srgb, var(--contact) 35%, transparent) 0 0);
+    linear-gradient(var(--contact-unfilled) 0 0);
   background-repeat: repeat-x, no-repeat;
   background-size: 20px 3em, 100% 100%;
   background-position: 0 1.1em, 0 0;
