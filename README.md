@@ -6,7 +6,7 @@ Mercari and Depop are planned next.
 
 ## What it does
 
-- **Saved searches**: up to 25 at once. Each has keywords, other names for the item, words to leave out, a max price and a condition (any, new or used). Pause one without deleting it.
+- **Saved searches**: up to 25 at once. Each has keywords, other names for the item, words to leave out, sizes, a max price and a condition (any, new or used). Sizes are matched on Vinted's size for each listing, and on the title for eBay. Pause one without deleting it.
 - **Checks every minute**: searches all of eBay, including sellers abroad who ship to you, and Vinted for your country. Vinted is checked without your Vinted sign-in, so checks are never tied to your account there.
 - **Desktop alerts**: a pop-up in the corner of your screen for each new match, and a count of new listings on the toolbar icon. Alerts only cover listings posted after you saved the search, never the ones already there.
 - **New feed**: every match in one list, newest first, with photo, price and how long ago it was listed. Titles are trimmed of seller filler like "RARE!!" and "FAST SHIPPING".
