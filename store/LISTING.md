@@ -1,6 +1,6 @@
 # Store listing
 
-Text to paste into the Chrome Web Store and Firefox Add-ons forms. The images are in this folder: `screenshot-1.png` to `screenshot-3.png` (1280×800) `promo-small.png` (440×280, Chrome only) and `store-icon.png` (128×128, the store icon; the toolbar keeps the lime splat). `make-images.html` is what they're made from.
+Text to paste into the Chrome Web Store and Firefox Add-ons forms. The images are in this folder: `screenshot-1.png` to `screenshot-3.png` (1280×800), `promo-small.png` (440×280, Chrome only) and `store-icon.png` (128×128, the store icon; the toolbar keeps the lime splat). `make-images.html` is what they're made from.
 
 Privacy policy link for both stores: https://github.com/BarrettWill/FindMyFashion/blob/main/PRIVACY.md
 
