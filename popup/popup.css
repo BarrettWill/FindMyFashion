@@ -67,6 +67,20 @@ html.preview body::before {
 
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
+/* Custom cursor: a small green arrow. Over anything clickable it turns dark
+   with a green edge, standing in for the hand. Text fields keep the I-beam.
+   The hotspot (1 1) is the arrow's tip. */
+:root {
+  --cursor: url(cursors/arrow.svg) 1 1, default;
+  --cursor-click: url(cursors/arrow-press.svg) 1 1, pointer;
+}
+html, body, * { cursor: var(--cursor); }
+a, button, select, label, summary,
+[role="tab"], .switch input, .chips button,
+a *, button * { cursor: var(--cursor-click) !important; }
+button:disabled, button:disabled * { cursor: var(--cursor) !important; }
+input:not([type="checkbox"]):not([type="radio"]), textarea { cursor: text !important; }
+
 /* Header */
 
 .top {
