@@ -149,6 +149,8 @@ input:not([type="checkbox"]):not([type="radio"]), textarea { cursor: text !impor
 .btn-primary:disabled::before { background: var(--rule); transform: rotate(-3deg); filter: none; }
 .btn-quiet { background: transparent; border-color: var(--rule); }
 .btn-quiet:hover { background: var(--surface); }
+.btn-small { padding: 2px 9px; font-size: var(--step--1); border-radius: 5px; }
+.brand .btn-small { margin-top: 6px; }
 .btn-link {
   background: none; border: 0; padding: 0; cursor: pointer;
   color: var(--muted); font-size: var(--step--1); text-decoration: underline;
