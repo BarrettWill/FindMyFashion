@@ -7,7 +7,6 @@
 // @property {string}  site        adapter id, e.g. "ebay", or "all" for every site
 // @property {string}  keywords
 // @property {string[]} [alsoKeywords] other names for the item; each is searched too
-// @property {string[]} [exclude]      skip listings whose title mentions any of these
 // @property {string[]} [sizes]        keep only listings in one of these sizes (see core/sizes.js)
 // @property {number|null} maxPrice
 // @property {"any"|"new"|"used"} condition

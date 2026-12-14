@@ -10,7 +10,7 @@ Find My Fashion is a browser extension that checks eBay, Vinted and Poshmark for
 
 All of it is kept in your browser's own extension storage:
 
-- **Your saved searches**: the keywords, other names, words to leave out, max price, condition and whether each is paused.
+- **Your saved searches**: the keywords, other names, sizes, max price, condition, whether each is paused and whether its desktop alerts are on.
 - **Your settings**: the black background option and whether desktop notifications are on.
 - **Listings it has found**: the title, price, photo link, listing link and time of the newest matches, shown in the New feed, copies of any listings you pin, whether each has sold, plus a list of listing numbers it has already seen so it doesn't alert you twice.
 - **Checking status**: when each search was last checked and whether eBay, Vinted or Poshmark responded.

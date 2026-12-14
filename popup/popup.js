@@ -407,7 +407,6 @@ function renderSearches() {
       el('p', { class: 'search-name' }, s.keywords),
       el('p', { class: 'search-filters' }, `${s.site && s.site !== ALL_SITES ? `${siteName(s.site)}. ` : ''}${filtersText(s)}.${s.paused ? ' Paused.' : ''}${s.alerts === false ? ' No desktop alerts.' : ''}`),
       s.alsoKeywords?.length ? el('p', { class: 'search-extra' }, el('b', {}, 'Also: '), s.alsoKeywords.join(', ')) : null,
-      s.exclude?.length ? el('p', { class: 'search-extra' }, el('b', {}, 'Leaving out: '), s.exclude.join(', ')) : null,
       s.sizes?.length ? el('p', { class: 'search-extra' }, el('b', {}, 'Sizes: '), s.sizes.join(', ')) : null,
       el('div', { class: 'search-actions' },
         el('label', { class: 'switch', title: s.paused ? 'Resume' : 'Pause' },
@@ -466,7 +465,6 @@ function openForm(search = null) {
   form.reset();
   form.elements.keywords.value = search?.keywords ?? '';
   form.elements.alsoKeywords.value = (search?.alsoKeywords ?? []).join(', ');
-  form.elements.exclude.value = (search?.exclude ?? []).join(', ');
   form.elements.sizes.value = (search?.sizes ?? []).join(', ');
   form.elements.maxPrice.value = search?.maxPrice ?? '';
   form.elements.condition.value = search?.condition ?? 'any';
@@ -510,7 +508,6 @@ async function saveForm(event) {
     f.alsoKeywords.focus();
     return;
   }
-  const exclude = [...new Set(splitList(f.exclude.value).map((w) => w.toLowerCase()))];
   // Kept as typed ("XL", "32x32"); case doesn't matter when matching.
   const sizes = splitList(f.sizes.value).filter((v, i, all) => all.findIndex((x) => x.toLowerCase() === v.toLowerCase()) === i);
 
@@ -524,7 +521,9 @@ async function saveForm(event) {
     site: existing?.site ?? ALL_SITES,
     keywords,
     alsoKeywords,
-    exclude,
+    // Words to leave out are no longer an option: saving drops any an older
+    // search had.
+    exclude: undefined,
     sizes,
     maxPrice: Number.isFinite(price) && price > 0 ? price : null,
     condition: f.condition.value,
