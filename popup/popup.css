@@ -250,43 +250,44 @@ main { flex: 1; overflow-y: auto; }
 .filter .n { flex: none; font-family: var(--num); }
 .filter-btn .n { margin-left: 3px; opacity: 0.65; }
 
+/* The open menu lays searches out as pills that run left to right and
+   wrap onto a new line when they reach the edge. */
 .filter-menu {
   position: absolute;
   top: calc(100% - 4px);
-  left: 16px;
-  width: 236px;
-  max-height: 260px;
+  left: 8px;
+  right: 8px;
+  max-height: 220px;
   overflow-y: auto;
-  padding: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 7px;
   background: var(--surface);
   border: 1px solid var(--rule);
-  border-radius: 8px;
+  border-radius: 10px;
   box-shadow: 0 8px 24px rgba(22, 26, 35, 0.16);
 }
+.filter-menu[hidden] { display: none; }
 .filter-menu button {
-  display: flex;
+  display: inline-flex;
   align-items: baseline;
-  gap: 8px;
-  width: 100%;
-  padding: 6px 8px;
-  border: 0;
-  border-radius: 5px;
-  background: none;
+  gap: 4px;
+  max-width: 100%;
+  padding: 4px 9px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
   font-size: var(--step--1);
-  text-align: left;
+  font-weight: 600;
+  white-space: nowrap;
 }
-.filter-menu button:hover, .filter-menu button:focus-visible { background: var(--bg); outline-offset: -2px; }
-.filter-menu .label { flex: 1; }
+.filter-menu button:hover { border-color: var(--muted); }
+.filter-menu button:focus-visible { outline-offset: 1px; }
 .filter-menu .n { color: var(--muted); }
-.filter-menu [aria-checked="true"] { font-weight: 700; }
-.filter-menu [aria-checked="true"] .label::before {
-  content: "";
-  display: inline-block;
-  width: 6px; height: 6px;
-  margin: 0 6px 1px 0;
-  border-radius: 50%;
-  background: var(--fresh);
-}
+.filter-menu [aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.filter-menu [aria-checked="true"] .n { color: #fff; opacity: 0.65; }
 
 .feed { list-style: none; margin: 0; padding: 0; }
 .feed li:first-child .item { border-top: 1px solid var(--rule); }

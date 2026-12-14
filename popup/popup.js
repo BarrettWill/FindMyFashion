@@ -483,8 +483,8 @@ $('filter-menu').addEventListener('keydown', (e) => {
   const items = [...$('filter-menu').children];
   const i = items.indexOf(document.activeElement);
   if (e.key === 'Escape') { e.preventDefault(); closeFilter(true); }
-  else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
-  else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+  else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+  else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
   else if (e.key === 'Tab') closeFilter();
 });
 $('search-form').addEventListener('submit', saveForm);
