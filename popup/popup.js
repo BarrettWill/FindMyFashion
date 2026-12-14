@@ -1,5 +1,6 @@
 import { SITES, ALL_SITES } from '../src/sites/registry.js';
 import { startDots } from './dots.js';
+import { tidyTitle } from '../src/core/titles.js';
 import { APP_NAME } from '../src/brand.js';
 
 document.title = APP_NAME;
@@ -229,7 +230,7 @@ function renderFeed() {
           el('span', { class: 'price' }, item.priceText || 'No price'),
           item.condition ? el('span', { class: 'cond' }, item.condition) : null,
         ),
-        el('p', { class: 'title', title: item.title }, item.title),
+        el('p', { class: 'title', title: item.title }, tidyTitle(item.title)),
         el('p', { class: 'foot' },
           el('span', { class: 'age' }, foundText(age)),
           el('span', {}, siteName(item.site)),

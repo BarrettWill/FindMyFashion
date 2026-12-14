@@ -1,6 +1,8 @@
 // Desktop notifications. One per poll per search: a single new listing gets
 // its own alert, several are grouped so a busy search can't flood the screen.
 
+import { tidyTitle } from './titles.js';
+
 const ICON = 'icons/icon128.png';
 
 // Turned off with the "Desktop notifications" switch in settings. That choice
@@ -23,14 +25,14 @@ export async function notify(search, siteName, listings, searchUrl, { force = fa
     url = l.url;
     options = {
       title: l.priceText ? `${l.priceText} on ${siteName}` : `New on ${siteName}`,
-      message: l.title,
+      message: tidyTitle(l.title),
       contextMessage: `Your search: ${search.keywords}`,
     };
   } else {
     url = searchUrl;
     options = {
       title: `${listings.length} new listings on ${siteName}`,
-      message: listings.slice(0, 3).map((l) => `${l.priceText} ${l.title}`).join('\n'),
+      message: listings.slice(0, 3).map((l) => `${l.priceText} ${tidyTitle(l.title)}`).join('\n'),
       contextMessage: `Your search: ${search.keywords}`,
     };
   }
