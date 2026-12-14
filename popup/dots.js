@@ -17,6 +17,9 @@ let HOT = cssColor('--fresh', [226, 51, 107]);
 const FADE_MS = 280;
 
 export function startDots(canvas) {
+  // Read the theme's colours now, after the popup has applied a saved theme.
+  IDLE = cssColor('--dot-idle', IDLE);
+  HOT = cssColor('--fresh', HOT);
   const ctx = canvas.getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let dots = [];
