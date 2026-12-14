@@ -60,6 +60,9 @@
     <button role="tab" id="tab-feed" aria-controls="panel-feed" aria-selected="true" type="button">
       New <span class="count" id="feed-count"></span>
     </button>
+    <button role="tab" id="tab-pinned" aria-controls="panel-pinned" aria-selected="false" type="button">
+      Pinned <span class="count" id="pinned-count"></span>
+    </button>
     <button role="tab" id="tab-searches" aria-controls="panel-searches" aria-selected="false" type="button">
       Searches <span class="count" id="search-count"></span>
     </button>
@@ -78,6 +81,10 @@
         <div class="filter-menu" id="filter-menu" role="menu" aria-label="Show listings from" hidden></div>
       </div>
       <ol class="feed" id="feed"></ol>
+    </section>
+
+    <section id="panel-pinned" role="tabpanel" aria-labelledby="tab-pinned" hidden>
+      <ol class="feed" id="pinned"></ol>
     </section>
 
     <section id="panel-searches" role="tabpanel" aria-labelledby="tab-searches" hidden>

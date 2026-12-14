@@ -39,6 +39,8 @@
   --scroll-thumb: #F08AAE;
   --contact: #005CFF;     /* bright blue: reads on white (4.8:1) */
   --hot-text: #C81E57;    /* "Just now" */
+  --sold-bg: #C8102E;      /* the Sold stamp */
+  --sold-ink: #FFFFFF;
 
   --num: Nunito, "Comic Neue", sans-serif; /* title, prices, tabs, buttons */
   --text: Nunito, "Comic Neue", sans-serif;
@@ -81,6 +83,8 @@ html[data-theme="dark"] {
   --scroll-thumb: #B8285C;
   --contact: #FFE81A;     /* bright yellow on black */
   --hot-text: #FF5C97;
+  --sold-bg: #FF4D5E;
+  --sold-ink: #1A0004;
   color-scheme: dark;
 }
 html[data-theme="dark"] .switch span { background: #3A3F4A; }
@@ -530,6 +534,31 @@ main, .filter-menu {
 .item:hover { background: var(--row-bg-hover); }
 .item:hover .title { text-decoration: underline; text-underline-offset: 2px; }
 
+/* Pin: top right of each listing. Faint until hovered; filled in the
+   splat colour once pinned. */
+.listing { position: relative; }
+.listing .item { padding-right: 40px; }
+.pin {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  opacity: 0.45;
+}
+.pin svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.listing:hover .pin, .pin:focus-visible { opacity: 1; }
+.pin:hover { background: var(--row-bg); color: var(--ink); }
+.pin[aria-pressed="true"] { opacity: 1; color: var(--splat-ink); }
+.pin[aria-pressed="true"] svg { fill: var(--splat); stroke: var(--splat-ink); rotate: -20deg; }
+
 .thumb {
   width: 72px; height: 72px;
   border-radius: 6px;
@@ -551,6 +580,22 @@ main, .filter-menu {
 .price-line { display: flex; align-items: baseline; gap: 8px; margin: 0; }
 .price { font: 800 var(--step-2)/1.1 var(--num); color: var(--ink); }
 .cond { color: var(--muted); font-size: var(--step--1); }
+/* Sold or taken down since it was found: a stamp beside the price, and the
+   listing fades so live ones stand out. */
+.sold-tag {
+  align-self: center;
+  padding: 1px 7px 2px;
+  border-radius: 4px;
+  background: var(--sold-bg);
+  color: var(--sold-ink);
+  font: 900 var(--step--1)/1.2 var(--text);
+  rotate: -4deg;
+}
+.item[data-status] .thumb,
+.item[data-status] .price,
+.item[data-status] .title { opacity: 0.55; }
+.item[data-status] .price { text-decoration: line-through; text-decoration-thickness: 2px; }
+.item[data-status="ended"] .sold-tag { background: var(--muted); color: var(--bg, #fff); }
 /* One line, cut with an ellipsis; hovering shows the full title. */
 .title {
   margin: 2px 0 0;

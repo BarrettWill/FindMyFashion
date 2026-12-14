@@ -62,9 +62,10 @@ const send = (type) => (isExtension
 const $ = (id) => document.getElementById(id);
 const CURRENCY = { USD: '$', GBP: '£', EUR: '€', CAD: 'CA$', AUD: 'AU$' };
 
-let state = { searches: [], feed: [], health: {}, meta: {} };
+let state = { searches: [], feed: [], pins: [], health: {}, meta: {} };
 let editingId = null;
-let feedFilter = null; // a search id, or null for all
+let feedFilter = null; // a search id, PINNED, or null for all
+const PINNED = 'pinned';
 const MAX_ALSO = 3;
 
 // Helpers
@@ -138,6 +139,7 @@ function renderStatus() {
   }
   $('status').textContent = text;
   $('feed-count').textContent = state.feed.length ? String(state.feed.length) : '';
+  $('pinned-count').textContent = state.pins.length ? String(state.pins.length) : '';
   $('search-count').textContent = state.searches.length ? String(state.searches.length) : '';
 }
 
@@ -192,6 +194,13 @@ async function renderAccess() {
 
 // Feed
 
+// "Sold 12 min after it was found", for the label's tooltip.
+function statusTitle(item) {
+  const mins = Math.max(1, Math.round((item.statusAt - item.foundAt) / 60_000));
+  const after = mins < 60 ? `${mins} min` : mins < 2880 ? `${Math.round(mins / 60)} hr` : `${Math.round(mins / 1440)} days`;
+  return item.status === 'sold' ? `Sold within ${after} of being found` : `Taken down within ${after} of being found, without selling`;
+}
+
 function renderFeed() {
   const list = $('feed');
   list.replaceChildren();
@@ -215,34 +224,82 @@ function renderFeed() {
 
   renderFilter();
   const now = Date.now();
-  const items = feedFilter ? state.feed.filter((f) => f.searchId === feedFilter) : state.feed;
-  for (const item of items) {
-    const age = now - item.foundAt;
-    list.append(el('li', {},
-      el('a', {
-        class: 'item',
-        href: item.url,
-        'data-fresh': freshness(age),
-        'data-found': String(item.foundAt),
-        onclick: (e) => { e.preventDefault(); openUrl(item.url); },
-      },
-      item.image
-        ? el('img', { class: 'thumb', src: item.image, alt: '', loading: 'lazy' })
-        : el('div', { class: 'thumb placeholder', 'aria-hidden': 'true' }),
-      el('div', {},
-        el('p', { class: 'price-line' },
-          el('span', { class: 'price' }, item.priceText || 'No price'),
-          item.condition ? el('span', { class: 'cond' }, item.condition) : null,
-        ),
-        el('p', { class: 'title', title: item.title }, tidyTitle(item.title)),
-        el('p', { class: 'foot' },
-          el('span', { class: 'age' }, foundText(age)),
-          el('span', {}, siteName(item.site)),
-          feedFilter ? null : el('span', { class: 'from', title: `From your search: ${item.keywords}` }, item.keywords),
-        ),
-      )),
+  const items = feedFilter === PINNED ? state.feed.filter(isPinned)
+    : feedFilter ? state.feed.filter((f) => f.searchId === feedFilter) : state.feed;
+  if (!items.length && feedFilter === PINNED) {
+    list.append(el('li', { class: 'empty' },
+      el('strong', {}, 'Nothing pinned in the feed'),
+      'Pinned listings that have left the feed are still in the Pinned tab.',
     ));
   }
+  for (const item of items) list.append(listingRow(item, now, { showSearch: !feedFilter || feedFilter === PINNED }));
+}
+
+// Pinned tab: every pinned listing, newest pin first, even ones the feed has
+// since dropped.
+function renderPinned() {
+  const list = $('pinned');
+  list.replaceChildren();
+  if (!state.pins.length) {
+    list.append(el('li', { class: 'empty' },
+      el('strong', {}, 'Nothing pinned yet'),
+      'Pin a listing in the New tab to keep it here. Pinned listings stay until you unpin them, and still get marked Sold.',
+    ));
+    return;
+  }
+  const now = Date.now();
+  for (const item of state.pins) list.append(listingRow(item, now, { showSearch: true }));
+}
+
+const pinnedKeys = () => new Set(state.pins.map((p) => `${p.site}:${p.id}`));
+const isPinned = (item) => pinnedKeys().has(`${item.site}:${item.id}`);
+
+async function togglePin(item) {
+  await api.togglePin(item);
+  await reload();
+}
+
+const PIN_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3.5 20.5 9l-2.1.7-3.3 3.3.5 4.6-1.7 1.7-3.6-3.6L5 20.9 3.1 19l5.2-5.3-3.6-3.6 1.7-1.7 4.6.5 3.3-3.3z"/></svg>';
+
+function listingRow(item, now, { showSearch }) {
+  const age = now - item.foundAt;
+  const pinned = isPinned(item);
+  const pin = el('button', {
+    class: 'pin',
+    type: 'button',
+    'aria-pressed': String(pinned),
+    'aria-label': pinned ? 'Unpin' : 'Pin',
+    title: pinned ? 'Unpin' : 'Pin to keep it in the Pinned tab',
+    onclick: () => togglePin(item),
+  });
+  pin.innerHTML = PIN_ICON;
+  return el('li', { class: 'listing' },
+    el('a', {
+      class: 'item',
+      href: item.url,
+      'data-status': item.status || null,
+      'data-fresh': freshness(age),
+      'data-found': String(item.foundAt),
+      onclick: (e) => { e.preventDefault(); openUrl(item.url); },
+    },
+    item.image
+      ? el('img', { class: 'thumb', src: item.image, alt: '', loading: 'lazy' })
+      : el('div', { class: 'thumb placeholder', 'aria-hidden': 'true' }),
+    el('div', {},
+      el('p', { class: 'price-line' },
+        el('span', { class: 'price' }, item.priceText || 'No price'),
+        item.status ? el('span', { class: 'sold-tag', title: statusTitle(item) }, item.status === 'sold' ? 'Sold' : 'Ended') : null,
+        item.condition ? el('span', { class: 'cond' }, item.condition) : null,
+      ),
+      el('p', { class: 'title', title: item.title }, tidyTitle(item.title)),
+      el('p', { class: 'foot' },
+        el('span', { class: 'age' }, foundText(age)),
+        el('span', {}, siteName(item.site)),
+        showSearch && item.keywords ? el('span', { class: 'from', title: `From your search: ${item.keywords}` }, item.keywords) : null,
+      ),
+    )),
+    pin,
+  );
 }
 
 // A dropdown of searches that have listings, so items can be browsed apart.
@@ -250,14 +307,17 @@ function renderFilter() {
   const counts = new Map();
   for (const f of state.feed) counts.set(f.searchId, (counts.get(f.searchId) ?? 0) + 1);
   const withItems = state.searches.filter((s) => counts.has(s.id));
-  if (feedFilter && !counts.has(feedFilter)) feedFilter = null;
-  $('filter').hidden = withItems.length < 2;
+  const pinnedInFeed = state.feed.filter(isPinned).length;
+  if (feedFilter && feedFilter !== PINNED && !counts.has(feedFilter)) feedFilter = null;
+  // Shown once there's a choice to make: two searches, or something pinned.
+  $('filter').hidden = withItems.length < 2 && !pinnedInFeed && feedFilter !== PINNED;
   if ($('filter').hidden) { feedFilter = null; closeFilter(); return; }
 
   const current = withItems.find((s) => s.id === feedFilter);
-  $('filter-label').textContent = current ? current.keywords : 'All';
-  $('filter-count').textContent = String(current ? counts.get(current.id) : state.feed.length);
-  $('filter-btn').title = current ? current.keywords : 'All searches';
+  const onPinned = feedFilter === PINNED;
+  $('filter-label').textContent = onPinned ? 'Pinned' : current ? current.keywords : 'All';
+  $('filter-count').textContent = String(onPinned ? pinnedInFeed : current ? counts.get(current.id) : state.feed.length);
+  $('filter-btn').title = onPinned ? 'Pinned listings' : current ? current.keywords : 'All searches';
 
   const option = (id, label, n) => el('button', {
     type: 'button',
@@ -269,6 +329,7 @@ function renderFilter() {
 
   $('filter-menu').replaceChildren(
     option(null, 'All', state.feed.length),
+    option(PINNED, 'Pinned', pinnedInFeed),
     ...withItems.map((s) => option(s.id, s.keywords, counts.get(s.id))),
   );
 }
@@ -461,8 +522,10 @@ async function saveForm(event) {
 
 // Tabs
 
+const TABS = ['feed', 'pinned', 'searches'];
+
 function selectTab(name) {
-  for (const tab of ['feed', 'searches']) {
+  for (const tab of TABS) {
     const on = tab === name;
     $(`tab-${tab}`).setAttribute('aria-selected', String(on));
     $(`tab-${tab}`).tabIndex = on ? 0 : -1;
@@ -483,19 +546,21 @@ async function checkNow() {
 // Data
 
 async function reload() {
-  const [searches, feed, health, meta] = await Promise.all([
-    api.getSearches(), api.getFeed(), api.getHealth(), api.getMeta(),
+  const [searches, feed, pins, health, meta] = await Promise.all([
+    api.getSearches(), api.getFeed(), api.getPins(), api.getHealth(), api.getMeta(),
   ]);
-  state = { searches, feed, health, meta };
+  state = { searches, feed, pins, health, meta };
   renderStatus();
   renderHealth();
   renderFeed();
+  renderPinned();
   renderSearches();
 }
 
 // Wire up
 
 $('tab-feed').addEventListener('click', () => selectTab('feed'));
+$('tab-pinned').addEventListener('click', () => selectTab('pinned'));
 $('tab-searches').addEventListener('click', () => selectTab('searches'));
 $('add-search').addEventListener('click', () => openForm());
 $('cancel-search').addEventListener('click', closeForm);
@@ -556,7 +621,8 @@ $('search-form').elements.keywords.addEventListener('input', () => setKeywordsEr
 $('search-form').elements.alsoKeywords.addEventListener('input', () => setAlsoError(''));
 document.querySelector('.tabs').addEventListener('keydown', (e) => {
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-  const next = $('tab-feed').getAttribute('aria-selected') === 'true' ? 'searches' : 'feed';
+  const i = TABS.findIndex((t) => $(`tab-${t}`).getAttribute('aria-selected') === 'true');
+  const next = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
   selectTab(next);
   $(`tab-${next}`).focus();
 });
