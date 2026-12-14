@@ -8,6 +8,7 @@
 // @property {string}  keywords
 // @property {string[]} [alsoKeywords] other names for the item; each is searched too
 // @property {string[]} [exclude]      skip listings whose title mentions any of these
+// @property {string[]} [sizes]        keep only listings in one of these sizes (see core/sizes.js)
 // @property {number|null} maxPrice
 // @property {"any"|"new"|"used"} condition
 // @property {string}  domain      "any" (the user's own country site, items from anywhere that ship to them), or a country site such as "ebay.co.uk" on searches saved before the Region option was removed
@@ -25,6 +26,7 @@
 // @property {string|null} image
 // @property {string}  url
 // @property {string|null} condition
+// @property {string|null} [size]  the listing's own size, on sites that give one
 //
 // @typedef {Object} SiteAdapter
 // @property {string}   id

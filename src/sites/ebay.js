@@ -1,3 +1,5 @@
+import { titleMentionsSize } from '../core/sizes.js';
+
 // eBay adapter: reads the public search results page sorted by "Newly listed".
 // No API key needed, and it runs on the user's own browser session.
 // A Browse API variant can replace buildSearchUrl/parse later without
@@ -145,7 +147,8 @@ function matches(listing, search) {
   if (search.maxPrice != null && listing.price != null && listing.price > search.maxPrice) {
     return false;
   }
-  return true;
+  // eBay's results only show the title, so sizes are looked for there.
+  return titleMentionsSize(listing.title, search.sizes);
 }
 
 export const ebay = {

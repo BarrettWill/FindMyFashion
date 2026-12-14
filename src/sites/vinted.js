@@ -5,6 +5,7 @@
 // condition are read: nothing about sellers.
 
 import { parsePrice } from './ebay.js';
+import { sizeFieldMatches } from '../core/sizes.js';
 
 const DOMAINS = {
   'vinted.com': 'USD',
@@ -89,6 +90,7 @@ function parse(doc, search) {
     const img = box.querySelector(`[data-testid="product-item-id-${id}--image--img"]`);
     const image = img?.getAttribute('src') || null;
     const condition = label.match(/condition:\s*([^,]+)/i)?.[1].trim() || null;
+    const size = label.match(/size:\s*([^,]+)/i)?.[1].trim() || null;
 
     byId.set(id, {
       id,
@@ -100,6 +102,7 @@ function parse(doc, search) {
       image: image && image.startsWith('http') ? image : null,
       url: `https://www.${domain}/items/${id}`,
       condition,
+      size,
     });
   }
   return [...byId.values()];
@@ -109,7 +112,8 @@ function matches(listing, search) {
   if (search.maxPrice != null && listing.price != null && listing.price > search.maxPrice) {
     return false;
   }
-  return true;
+  // Vinted gives every listing a size, so the filter checks that.
+  return sizeFieldMatches(listing.size, search.sizes);
 }
 
 export const vinted = {

@@ -37,7 +37,9 @@ const STATE_PREFIX = 'searchState:';
 const STATE_KEYS = ['seeded', 'seededOn', 'checkedOn', 'lastCheckedAt', 'lastError'];
 const CRITERIA_KEYS = ['keywords', 'alsoKeywords', 'exclude', 'maxPrice', 'condition', 'domain', 'site'];
 
-const criteriaOf = (def) => JSON.stringify(CRITERIA_KEYS.map((k) => def[k] ?? null));
+// Sizes count only when set, so searches saved before the size filter keep
+// their checking state.
+const criteriaOf = (def) => JSON.stringify([...CRITERIA_KEYS.map((k) => def[k] ?? null), ...(def.sizes?.length ? [def.sizes] : [])]);
 
 function splitSearch(search) {
   const def = {};
