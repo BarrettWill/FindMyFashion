@@ -1,6 +1,6 @@
 # Store listing
 
-Text to paste into the Chrome Web Store and Firefox Add-ons forms. The images are in this folder: `screenshot-1.png` to `screenshot-3.png` (1280×800) and `promo-small.png` (440×280, Chrome only). `make-images.html` is what they're made from.
+Text to paste into the Chrome Web Store and Firefox Add-ons forms. The images are in this folder: `screenshot-1.png` to `screenshot-3.png` (1280×800) `promo-small.png` (440×280, Chrome only) and `store-icon.png` (128×128, the store icon; the toolbar keeps the lime splat). `make-images.html` is what they're made from.
 
 Privacy policy link for both stores: https://github.com/BarrettWill/FindMyFashion/blob/main/PRIVACY.md
 
@@ -37,6 +37,10 @@ Chrome takes this from the manifest's description (132 characters at most). Use 
 > Vinted, Mercari and Depop are coming next.
 >
 > Find My Fashion isn't made by or affiliated with eBay.
+
+## Store icon
+
+Upload `store-icon.png`: in Chrome's **Store listing** tab under **Store icon**, and in Firefox's listing under **Icon** (otherwise Firefox shows the toolbar icon from the zip). It's drawn in `store-icon.svg`.
 
 ## Category
 
