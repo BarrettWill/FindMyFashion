@@ -2,13 +2,9 @@ import { SITES, ALL_SITES } from '../src/sites/registry.js';
 import { startDots } from './dots.js';
 import { tidyTitle } from '../src/core/titles.js';
 import { APP_NAME } from '../src/brand.js';
-import { startPaintFill } from './paint-fill.js';
 
 document.title = APP_NAME;
 document.getElementById('app-name').textContent = APP_NAME;
-
-// Lime paint rising and draining inside the contact email's letters.
-startPaintFill(document.querySelector('.contact > span'));
 
 // Theme: white unless the user switched to black. Applied at once from
 // localStorage (no flash), then from synced settings once those load.
