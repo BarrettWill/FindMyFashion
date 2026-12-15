@@ -39,6 +39,17 @@
         </div>
         <span class="switch"><input type="checkbox" role="switch" id="notify-toggle" aria-labelledby="notify-label" aria-describedby="notify-hint" checked><span></span></span>
       </li>
+      <li class="setting">
+        <form class="setting-text desktop-key" id="desktop-key-form">
+          <label class="setting-name" for="desktop-key">Desktop licence key</label>
+          <span class="setting-hint" id="desktop-key-hint">Bought Find My Fashion Desktop? Add your key and the Desktop version button becomes a download link.</span>
+          <span class="desktop-key-row">
+            <input id="desktop-key" type="text" autocomplete="off" spellcheck="false" placeholder="FMF-XXXX-XXXX-XXXX-XXXX" aria-describedby="desktop-key-hint desktop-key-note">
+            <button class="setting-link" id="desktop-key-save" type="submit">Add</button>
+          </span>
+          <span class="setting-note" id="desktop-key-note" role="status"></span>
+        </form>
+      </li>
     </ul>
   </aside>
   <p class="contact"><span class="paint-fill">wfbarrett.nyc@gmail.com</span></p>
@@ -51,6 +62,8 @@
       <p class="status" id="status" aria-live="polite">Loading</p>
       <div class="brand-actions">
         <button class="btn btn-quiet btn-small" id="check-now" type="button">Refresh</button>
+        <!-- The paid desktop app. It blinks until a desktop licence key is saved in Settings. -->
+        <button class="btn get-desktop" id="get-desktop" type="button" title="Checks as often as every 20 seconds, even with your browser closed">Desktop version</button>
       </div>
     </div>
   </header>

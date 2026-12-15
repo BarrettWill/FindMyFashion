@@ -160,7 +160,8 @@ input:not([type="checkbox"]):not([type="radio"]), textarea { cursor: text !impor
   color: var(--contact);
   font-size: 11.5px;
   font-weight: 800;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
   text-align: center;
 }
 .contact > span {
@@ -357,6 +358,46 @@ input:not([type="checkbox"]):not([type="radio"]), textarea { cursor: text !impor
 .btn-quiet:hover { background: var(--surface); }
 .btn-small { padding: 2px 9px; font-size: var(--step--1); border-radius: 5px; }
 .brand-actions { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+
+/* Desktop version: a small black-and-white tag that flips between the two,
+   like a shop's checkout button, with a faint red/blue edge on the letters.
+   Once a desktop licence key is saved it stays black. */
+.get-desktop {
+  padding: 2px 9px;
+  font-size: var(--step--1);
+  border: 1px solid #8A8578;
+  border-radius: 5px;
+  background: #000;
+  color: #FFF;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-shadow: 0.6px 0 rgba(255, 0, 80, 0.75), -0.6px 0 rgba(0, 170, 255, 0.75);
+  animation: desktop-flip 1.6s steps(1) infinite;
+}
+@keyframes desktop-flip {
+  50% { background: #FFF; color: #000; }
+}
+.get-desktop.owned { animation: none; }
+@media (prefers-reduced-motion: reduce) { .get-desktop { animation: none; } }
+
+/* Desktop licence key, in Settings. */
+.desktop-key { flex: 1; margin: 0; }
+.desktop-key-row { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.desktop-key-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 7px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--step--1);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.desktop-key-row input[readonly] { color: var(--muted); }
+.desktop-key-row .setting-link { margin-top: 0; }
 
 .btn-link {
   background: none; border: 0; padding: 0; cursor: pointer;

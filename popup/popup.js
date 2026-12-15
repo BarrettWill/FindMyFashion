@@ -597,6 +597,73 @@ $('add-search').addEventListener('click', () => openForm());
 $('cancel-search').addEventListener('click', closeForm);
 $('check-now').addEventListener('click', checkNow);
 
+// Desktop version: blinks and opens the desktop app's page until a working
+// licence key is saved in Settings. Then it stops blinking and downloads
+// the app. The key is kept in synced settings and
+// checked with the server each time the popup opens (it uses none of the
+// licence's computer places); if the server can't be reached, it's trusted.
+const DESKTOP_SITE = 'https://findmyfashion.app';
+const getDesktop = $('get-desktop');
+let desktopKey = null;
+
+function showDesktopKey(key) {
+  desktopKey = key;
+  getDesktop.classList.toggle('owned', Boolean(key));
+  getDesktop.textContent = 'Desktop version';
+  getDesktop.title = key ? 'Download Find My Fashion Desktop' : 'Checks as often as every 20 seconds, even with your browser closed';
+  $('desktop-key').value = key ?? '';
+  $('desktop-key-save').textContent = key ? 'Remove' : 'Add';
+  $('desktop-key').readOnly = Boolean(key);
+}
+
+/** true or false from the server, or null if it couldn't be reached. */
+async function checkDesktopKey(key) {
+  try {
+    const res = await fetch(`${DESKTOP_SITE}/api/licence/check`, { method: 'POST', body: JSON.stringify({ key }) });
+    return res.ok ? (await res.json()).ok === true : null;
+  } catch {
+    return null;
+  }
+}
+
+getDesktop.addEventListener('click', () => {
+  openUrl(desktopKey ? `${DESKTOP_SITE}/download?key=${encodeURIComponent(desktopKey)}` : DESKTOP_SITE);
+});
+
+$('desktop-key-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const note = $('desktop-key-note');
+  if (desktopKey) {
+    await api.setSetting('desktopKey', null);
+    showDesktopKey(null);
+    note.textContent = 'Key removed.';
+    return;
+  }
+  const key = $('desktop-key').value.trim().toUpperCase();
+  if (!/^(FMF-?)?([A-Z0-9]{4}-?){3}[A-Z0-9]{4}$/.test(key)) {
+    note.textContent = 'Keys look like FMF-XXXX-XXXX-XXXX-XXXX.';
+    return;
+  }
+  note.textContent = 'Checking…';
+  const ok = await checkDesktopKey(key);
+  if (ok === null) note.textContent = "Couldn't reach findmyfashion.app. Check your connection and try again.";
+  else if (!ok) note.textContent = "That key doesn't work. Check it on your thank-you page or receipt email.";
+  else {
+    await api.setSetting('desktopKey', key);
+    showDesktopKey(key);
+    note.textContent = 'Thanks for buying Find My Fashion Desktop.';
+  }
+});
+
+api.getSetting('desktopKey', null).then(async (key) => {
+  if (!key) return;
+  showDesktopKey(key);
+  if ((await checkDesktopKey(key)) === false) {
+    await api.setSetting('desktopKey', null);
+    showDesktopKey(null);
+  }
+});
+
 // Settings sidebar.
 function openSettings() {
   $('scrim').hidden = false;
