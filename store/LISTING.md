@@ -21,7 +21,7 @@ Chrome takes this from the manifest's description (132 characters at most). Use 
 > Save a search, like "carhartt detroit jacket" under $90, and Find My Fashion checks eBay, Vinted and Poshmark every minute. When something new matches, a desktop alert pops up in the corner of your screen. Click it to go straight to the listing.
 >
 > WHAT YOU CAN DO
-> • Save up to 25 searches, each with a max price, a condition (new or used), sizes, other names for the item, and words to leave out
+> • Save up to 5 searches, each with a max price, a condition (new or used), sizes, other names for the item, and words to leave out
 > • Get a desktop alert for every new match, and see a count on the toolbar icon
 > • See every match in one New feed, newest first, with photo, price and how long ago it was listed
 > • See which listings have sold since they were found (eBay and Poshmark)

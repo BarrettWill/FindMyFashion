@@ -6,7 +6,7 @@ Mercari and Depop are planned next.
 
 ## What it does
 
-- **Saved searches**: up to 25 at once. Each has keywords, other names for the item, words to leave out, sizes, a max price and a condition (any, new or used). Sizes are matched on the size Vinted and Poshmark give each listing, and on the title for eBay. Pause one without deleting it, or click its bell to turn off its desktop alerts while it keeps filling the feed.
+- **Saved searches**: up to 5 at once (the paid desktop app watches up to 25). Each has keywords, other names for the item, words to leave out, sizes, a max price and a condition (any, new or used). Sizes are matched on the size Vinted and Poshmark give each listing, and on the title for eBay. Pause one without deleting it, or click its bell to turn off its desktop alerts while it keeps filling the feed.
 - **Checks every minute**: searches all of eBay, including sellers abroad who ship to you, and Vinted and Poshmark for your country. Vinted and Poshmark are checked without your sign-in there, so checks are never tied to your accounts.
 - **Desktop alerts**: a pop-up in the corner of your screen for each new match, and a count of new listings on the toolbar icon. Alerts only cover listings posted after you saved the search, never the ones already there.
 - **New feed**: every match in one list, newest first, with photo, price and how long ago it was listed. Titles are trimmed of seller filler like "RARE!!" and "FAST SHIPPING".
