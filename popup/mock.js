@@ -4,7 +4,7 @@
 // Same exports as src/core/store.js. Add ?state=empty, ?state=new or
 // ?state=blocked to the URL to see the other screens.
 
-export const MAX_SEARCHES = 25;
+export const MAX_SEARCHES = 5;
 
 const view = new URLSearchParams(location.search).get('state');
 const now = Date.now();

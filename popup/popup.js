@@ -382,7 +382,7 @@ function renderSearches() {
   const full = active >= max;
   $('add-search').disabled = full;
   $('cap-note').textContent = full
-    ? `${active} of ${max} searches in use. Pause or delete one to add another.`
+    ? `${active} of ${max} searches in use. Pause or delete one to add another, or get the desktop version for up to 25.`
     : `${active} of ${max} searches in use`;
 
   const list = $('searches');
@@ -541,7 +541,7 @@ async function saveForm(event) {
     await api.upsertSearch(search);
   } catch (err) {
     if (err.message === 'cap') {
-      setKeywordsError(true, `You're watching ${api.MAX_SEARCHES} searches. Pause or delete one first.`);
+      setKeywordsError(true, `You're watching ${api.MAX_SEARCHES} searches, the most the free version allows. Pause or delete one first.`);
       return;
     }
     throw err;

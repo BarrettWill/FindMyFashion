@@ -7,7 +7,10 @@
 //   last check, errors, seen ids, the feed). Each computer checks on its own.
 // Nothing is sent anywhere else.
 
-export const MAX_SEARCHES = 25;
+// The free extension watches up to 5 searches at once (the paid desktop
+// app, 25). Searches already running above this keep running; new ones
+// can't be added or resumed until fewer than 5 are.
+export const MAX_SEARCHES = 5;
 const FEED_LIMIT = 100;
 const SEEN_LIMIT = 2000;          // per search
 const SEEN_TTL_MS = 30 * 864e5;   // 30 days
