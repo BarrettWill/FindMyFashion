@@ -598,8 +598,11 @@ $('cancel-search').addEventListener('click', closeForm);
 $('check-now').addEventListener('click', checkNow);
 
 // Desktop version: blinks and opens the desktop app's page until a working
-// licence key is saved in Settings. Then it stops blinking and downloads
-// the app. The key is kept in synced settings and
+// licence key is saved in Settings. Then it reads "Open desktop app", stops
+// blinking and starts the installed app (through findmyfashion.app/open,
+// which hands the browser the app's findmyfashion: link; the key goes after
+// # so only that page sees it, for its download link). Settings then also
+// has a link to download the app. The key is kept in synced settings and
 // checked with the server each time the popup opens (it uses none of the
 // licence's computer places); if the server can't be reached, it's trusted.
 const DESKTOP_SITE = 'https://findmyfashion.app';
@@ -609,8 +612,9 @@ let desktopKey = null;
 function showDesktopKey(key) {
   desktopKey = key;
   getDesktop.classList.toggle('owned', Boolean(key));
-  getDesktop.textContent = 'Desktop version';
-  getDesktop.title = key ? 'Download Find My Fashion Desktop' : 'Checks as often as every 20 seconds, even with your browser closed';
+  getDesktop.textContent = key ? 'Open desktop app' : 'Desktop version';
+  getDesktop.title = key ? 'Open Find My Fashion Desktop' : 'Checks as often as every 20 seconds, even with your browser closed';
+  $('desktop-download').hidden = !key;
   $('desktop-key').value = key ?? '';
   $('desktop-key-save').textContent = key ? 'Remove' : 'Add';
   $('desktop-key').readOnly = Boolean(key);
@@ -627,7 +631,10 @@ async function checkDesktopKey(key) {
 }
 
 getDesktop.addEventListener('click', () => {
-  openUrl(desktopKey ? `${DESKTOP_SITE}/download?key=${encodeURIComponent(desktopKey)}` : DESKTOP_SITE);
+  openUrl(desktopKey ? `${DESKTOP_SITE}/open#key=${encodeURIComponent(desktopKey)}` : DESKTOP_SITE);
+});
+$('desktop-download').addEventListener('click', () => {
+  if (desktopKey) openUrl(`${DESKTOP_SITE}/download?key=${encodeURIComponent(desktopKey)}`);
 });
 
 $('desktop-key-form').addEventListener('submit', async (e) => {

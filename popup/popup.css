@@ -361,7 +361,8 @@ input:not([type="checkbox"]):not([type="radio"]), textarea { cursor: text !impor
 
 /* Desktop version: a small black-and-white tag that flips between the two,
    like a shop's checkout button, with a faint red/blue edge on the letters.
-   Once a desktop licence key is saved it stays black. */
+   Once a desktop licence key is saved it reads "Open desktop app" and
+   stays black. */
 .get-desktop {
   padding: 2px 9px;
   font-size: var(--step--1);
